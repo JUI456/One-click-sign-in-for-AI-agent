@@ -4,8 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1117">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>文档中心 — AI 积分签到面板</title>
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("wbpanel-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0f1117" : "#ffffff");
+})();
+</script>
 <meta name="description" content="AI 积分签到面板的文档中心：项目概览、配置使用指南、AI 运维 Runbook、接口参考与 Windows 适配方案。">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="canonical" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html">
@@ -48,7 +60,7 @@
 </script>
 <style>
   :root {
-    /* 视觉 token 同源官网与面板 */
+    /* 视觉 token 同源官网与面板；页面级 token 随主题切换 */
     --bg: #0f1117;
     --card: #1a1d27;
     --card2: #21252f;
@@ -62,11 +74,26 @@
     --red: #f0564f;
     --purple: #8b6ef0;
     --amber: #f5a623;
+    --header-bg: rgba(15,17,23,.82);
+    --border-hover: #3a4150;
     --font-body: -apple-system, "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
     --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
     --radius: 16px;
     --maxw: 1120px;
     --ease-out: cubic-bezier(.22, .61, .2, 1);
+  }
+  html[data-theme="light"] {
+    --bg: #ffffff;
+    --card: #f6f7f9;
+    --card2: #eceef2;
+    --border: #e2e5eb;
+    --line-soft: rgba(0,0,0,.08);
+    --text: #171a21;
+    --muted: #5d6470;
+    --accent: #0f7a49;
+    --accent-ink: #ffffff;
+    --header-bg: rgba(255,255,255,.85);
+    --border-hover: #c9ced8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
@@ -86,7 +113,7 @@
 
   header.site {
     position: sticky; top: 0; z-index: 10;
-    background: rgba(15,17,23,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: var(--header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
   header.site .wrap { display: flex; align-items: center; gap: 12px; height: 62px; }
@@ -137,6 +164,19 @@
   }
   .gh-btn:hover { border-color: var(--muted); }
   .gh-btn svg { width: 18px; height: 18px; }
+  .theme-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    position: relative;
+  }
+  .theme-btn:hover { border-color: var(--muted); }
+  .theme-btn svg { width: 17px; height: 17px; position: absolute;
+    transition: opacity .25s ease, transform .3s var(--ease-out); }
+  html[data-theme="dark"] .theme-btn .ic-sun { opacity: 1; transform: rotate(0deg); }
+  html[data-theme="dark"] .theme-btn .ic-moon { opacity: 0; transform: rotate(-90deg); }
+  html[data-theme="light"] .theme-btn .ic-sun { opacity: 0; transform: rotate(90deg); }
+  html[data-theme="light"] .theme-btn .ic-moon { opacity: 1; transform: rotate(0deg); }
 
   .page-head { padding: 72px 0 44px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
   .page-head::before {
@@ -157,7 +197,7 @@
     padding: 26px 28px;
     transition: transform .18s var(--ease-out), border-color .18s ease;
   }
-  .doc:hover { transform: translateY(-2px); border-color: #3a4150; }
+  .doc:hover { transform: translateY(-2px); border-color: var(--border-hover); }
   .doc .who {
     display: flex; align-items: center; gap: 10px;
     font-family: var(--font-mono); font-size: 12px; color: var(--muted);
@@ -255,6 +295,10 @@
         </button>
       </div>
     </div>
+    <button class="theme-btn" type="button" aria-label="切换主题">
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z"/></svg>
+    </button>
     <a class="gh-btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener" data-i18n-attr="aria-label:aria.gh">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
     </a>
@@ -458,6 +502,20 @@ document.querySelectorAll(".lang-opt").forEach(function (b) {
     applyLang(b.getAttribute("data-lang"));
     _closeLangs();
   });
+});
+/* ===== 主题切换：dark / light，记忆 + 跟随系统 ===== */
+var THEME_META = document.querySelector('meta[name="theme-color"]');
+function applyTheme(t) {
+  if (t !== "dark" && t !== "light") t = "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  var b = document.querySelector(".theme-btn");
+  if (b) b.setAttribute("aria-label", t === "dark" ? "切换到浅色模式" : "Switch to dark mode");
+  if (THEME_META) THEME_META.setAttribute("content", t === "dark" ? "#0f1117" : "#ffffff");
+  try { localStorage.setItem("wbpanel-theme", t); } catch (e) {}
+}
+var _tb = document.querySelector(".theme-btn");
+if (_tb) _tb.addEventListener("click", function () {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 });
 var _ls = document.querySelector(".lang-switch");
 var _lb = document.querySelector(".lang-btn");
