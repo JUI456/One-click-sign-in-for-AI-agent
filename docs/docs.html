@@ -101,15 +101,34 @@
   header.site nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
   header.site nav a { padding: 6px 2px; }
   header.site nav a:hover { color: var(--text); }
-  .langs { display: flex; gap: 6px; margin-left: 2px; }
-  .lang {
-    width: 32px; height: 24px; padding: 0; border-radius: 5px; overflow: hidden;
-    border: 1px solid var(--border); background: transparent; cursor: pointer;
-    display: block; line-height: 0;
+  .lang-switch { position: relative; }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); cursor: pointer;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .05em;
   }
-  .lang svg { width: 100%; height: 100%; display: block; }
-  .lang:hover { border-color: var(--muted); }
-  .lang.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .lang-btn:hover, .lang-btn[aria-expanded="true"] { border-color: var(--muted); }
+  .lang-btn svg { width: 15px; height: 15px; }
+  .lang-btn .chev { width: 11px; height: 11px; color: var(--muted); transition: transform .18s var(--ease-out); }
+  .lang-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .lang-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; min-width: 184px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 6px; display: none; z-index: 30;
+    box-shadow: 0 18px 44px -18px rgba(0,0,0,.75), 0 1px 0 rgba(255,255,255,.05) inset;
+  }
+  .lang-switch.open .lang-menu { display: block; }
+  .lang-opt {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 9px 12px; border-radius: 9px; border: none; background: transparent;
+    color: var(--text); font-size: 14px; font-family: var(--font-body); cursor: pointer; text-align: left;
+  }
+  .lang-opt:hover, .lang-opt.on { background: var(--card2); }
+  .lang-opt .fl { width: 20px; height: 14px; border-radius: 3px; overflow: hidden; flex: none; display: block; line-height: 0; }
+  .lang-opt .fl svg { width: 100%; height: 100%; display: block; }
+  .lang-opt .ck { margin-left: auto; width: 15px; height: 15px; color: var(--accent); opacity: 0; flex: none; }
+  .lang-opt.on .ck { opacity: 1; }
   .gh-btn {
     display: inline-flex; align-items: center; justify-content: center;
     width: 38px; height: 38px; border-radius: 10px;
@@ -211,16 +230,29 @@
       <a href="./#quickstart" data-i18n="nav.q">快速开始</a>
       <a href="./#faq" data-i18n="nav.faq">常见问题</a>
     </nav>
-    <div class="langs" role="group" data-i18n-attr="aria-label:langs.aria">
-      <button class="lang on" data-lang="zh" type="button" aria-label="切换到中文">
-        <svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#de2910"/><polygon fill="#ffde00" points="4.6,1.6 5.3,3.3 7.1,3.4 5.7,4.5 6.1,6.3 4.6,5.3 3.1,6.3 3.6,4.5 2.1,3.4 4,3.3"/><circle cx="7.6" cy="1.8" r=".6" fill="#ffde00"/><circle cx="8.6" cy="3.2" r=".6" fill="#ffde00"/><circle cx="8.6" cy="5" r=".6" fill="#ffde00"/></svg>
+    <div class="lang-switch">
+      <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-attr="aria-label:langs.aria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg>
+        <span class="code">ZH</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
-      <button class="lang" data-lang="en" type="button" aria-label="Switch to English">
-        <svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><path d="M0 0h20v2H0zM0 4h20v2H0zM0 8h20v2H0zM0 12h20v2H0z" fill="#b22234"/><rect width="8" height="7" fill="#3c3b6e"/><circle cx="1.6" cy="1.4" r=".6" fill="#fff"/><circle cx="4" cy="2.4" r=".6" fill="#fff"/><circle cx="6.4" cy="1.4" r=".6" fill="#fff"/><circle cx="2.8" cy="3.6" r=".6" fill="#fff"/><circle cx="5.2" cy="3.6" r=".6" fill="#fff"/></svg>
-      </button>
-      <button class="lang" data-lang="ja" type="button" aria-label="日本語に切り替え">
-        <svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><circle cx="10" cy="7" r="3.4" fill="#bc002d"/></svg>
-      </button>
+      <div class="lang-menu" role="listbox">
+        <button class="lang-opt on" data-lang="zh" type="button" role="option">
+          <span class="fl"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#de2910"/><polygon fill="#ffde00" points="4.6,1.6 5.3,3.3 7.1,3.4 5.7,4.5 6.1,6.3 4.6,5.3 3.1,6.3 3.6,4.5 2.1,3.4 4,3.3"/><circle cx="7.6" cy="1.8" r=".6" fill="#ffde00"/><circle cx="8.6" cy="3.2" r=".6" fill="#ffde00"/><circle cx="8.6" cy="5" r=".6" fill="#ffde00"/></svg></span>
+          <span>中文</span>
+          <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
+        <button class="lang-opt" data-lang="en" type="button" role="option">
+          <span class="fl"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><path d="M0 0h20v2H0zM0 4h20v2H0zM0 8h20v2H0zM0 12h20v2H0z" fill="#b22234"/><rect width="8" height="7" fill="#3c3b6e"/><circle cx="1.6" cy="1.4" r=".6" fill="#fff"/><circle cx="4" cy="2.4" r=".6" fill="#fff"/><circle cx="6.4" cy="1.4" r=".6" fill="#fff"/><circle cx="2.8" cy="3.6" r=".6" fill="#fff"/><circle cx="5.2" cy="3.6" r=".6" fill="#fff"/></svg></span>
+          <span>English</span>
+          <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
+        <button class="lang-opt" data-lang="ja" type="button" role="option">
+          <span class="fl"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><circle cx="10" cy="7" r="3.4" fill="#bc002d"/></svg></span>
+          <span>日本語</span>
+          <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
+      </div>
     </div>
     <a class="gh-btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener" data-i18n-attr="aria-label:aria.gh">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
@@ -387,6 +419,11 @@ function applyLang(lang) {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
   document.title = TITLES[lang];
   document.querySelector('meta[name="description"]').setAttribute("content", DESCS[lang]);
+  document.querySelectorAll(".lang-opt").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-lang") === lang);
+  });
+  var _code = document.querySelector(".lang-btn .code");
+  if (_code) _code.textContent = ({ zh: "ZH", en: "EN", ja: "JA" })[lang] || lang.toUpperCase();
   document.querySelectorAll(".lang").forEach(function (b) {
     b.classList.toggle("on", b.getAttribute("data-lang") === lang);
   });
@@ -397,9 +434,30 @@ function applyLang(lang) {
     history.replaceState(null, "", u);
   } catch (e) {}
 }
-document.querySelectorAll(".lang").forEach(function (b) {
-  b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
+document.querySelectorAll(".lang-opt").forEach(function (b) {
+  b.addEventListener("click", function () {
+    applyLang(b.getAttribute("data-lang"));
+    _closeLangs();
+  });
 });
+var _ls = document.querySelector(".lang-switch");
+var _lb = document.querySelector(".lang-btn");
+function _closeLangs() {
+  if (!_ls) return;
+  _ls.classList.remove("open");
+  if (_lb) _lb.setAttribute("aria-expanded", "false");
+}
+if (_lb) {
+  _lb.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = _ls.classList.toggle("open");
+    _lb.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (e) { if (!_ls.contains(e.target)) _closeLangs(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && _ls.classList.contains("open")) { _closeLangs(); _lb.focus(); }
+  });
+}
 var _saved = null; try { _saved = localStorage.getItem("wbpanel-lang"); } catch (e) {}
 var _qs = null; try { _qs = new URLSearchParams(location.search).get("lang"); } catch (e) {}
 var _nav = (navigator.language || "zh-CN");
