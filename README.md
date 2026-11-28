@@ -1,5 +1,7 @@
 # AI 积分签到面板（WorkBuddy / TRAE / Qoder）
 
+**官网**：https://jui456.github.io/One-click-sign-in-for-AI-agent/ （源码在 [`docs/`](docs/)，GitHub Pages 自动部署）
+
 本地 Web 面板：一个页面一键签到三个平台，显示各平台剩余积分、资源包明细、到期时间，以及**今日总消耗积分**与**三平台消耗占比**（基于每日用量基线差值统计）。
 
 ## 系统流程
