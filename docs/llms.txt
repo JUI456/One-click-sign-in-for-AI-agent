@@ -1,0 +1,36 @@
+# AI 积分签到面板 (AI Check-in Panel)
+
+> 本地优先的开源签到面板：一个页面完成 WorkBuddy / TRAE / Qoder 三个 AI 平台的每日签到与积分管理。纯 Python 标准库实现（零 pip 依赖），凭据只留在用户本机，服务默认仅监听 127.0.0.1。
+
+## 关键事实（Key facts）
+
+- 三平台一键签到 + 每天 09:30 定时静默签到（launchd / 任务计划程序）
+- 逐包积分明细（已用/总量、到期时间精确到秒），≤3 天标红、≤7 天标橙，⚡ 标记下一个被消耗的包
+- 全自动自愈：TRAE 会话自动从 ZCode Cookie 库抓新；Qoder 网页会话剩 ≤3 天预警续期；WorkBuddy 客户端未运行时签到动作自动拉起
+- `/api/doctor` 九项链路体检，分段定位故障
+- 签到失败弹系统通知（macOS 通知中心 / Windows 气泡），成功静默
+- 性能：多级缓存，完整采集 1.77s → 缓存命中 0.02s（本机实测）
+- 平台：macOS + Windows（同一份代码按平台自适应：路径候选、命名管道 IPC、通知）
+- 版本：v1.0.0（2026-11-28）；`python3 server.py --selftest` 提供 18 项回归自检
+- 注意：三平台接口为逆向所得的非官方接口，仅供学习交流；不隶属任何官方
+
+## 链接（Links）
+
+- [官网首页](https://jui456.github.io/One-click-sign-in-for-AI-agent/)
+- [文档中心](https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html)
+- [GitHub 仓库](https://github.com/JUI456/One-click-sign-in-for-AI-agent)
+- [Gitee 镜像](https://gitee.com/huanghuan520/one-click-sign-in-for-ai-agent)
+- [Release v1.0.0](https://github.com/JUI456/One-click-sign-in-for-AI-agent/releases/tag/v1.0.0)
+
+## 文档（Docs，均为中文）
+
+- README.md — 项目概览与架构（含 mermaid 流程图）
+- 配置使用指南.md — 用户向：三平台配置、设置项、定时任务、FAQ
+- AI一键运行指南.md — AI 助手运维 Runbook：免人工跑通流程 + 全接口速查
+- 接口参考与Windows适配.md — 开发者向：上游接口实测细节、wbipc 本地 IPC 协议、Windows 已实施方案
+
+## 语言（Languages）
+
+- 中文（默认）：https://jui456.github.io/One-click-sign-in-for-AI-agent/
+- English: https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=en
+- 日本語: https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=ja

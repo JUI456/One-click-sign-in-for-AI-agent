@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jui456.github.io/One-click-sign-in-for-AI-agent/sitemap.xml

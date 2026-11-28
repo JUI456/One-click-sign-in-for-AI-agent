@@ -8,6 +8,43 @@
 <title>文档中心 — AI 积分签到面板</title>
 <meta name="description" content="AI 积分签到面板的文档中心：项目概览、配置使用指南、AI 运维 Runbook、接口参考与 Windows 适配方案。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1d27'/%3E%3Cpath d='M16 34L26 45L48 20' stroke='%2334c77b' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='34' r='5' fill='%234d8dff' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='26' cy='45' r='5' fill='%23f0564f' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='48' cy='20' r='5' fill='%238b6ef0' stroke='%231a1d27' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html">
+<link rel="alternate" hreflang="zh-CN" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html">
+<link rel="alternate" hreflang="en" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html?lang=en">
+<link rel="alternate" hreflang="ja" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html">
+<meta http-equiv="content-language" content="zh-CN">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI 积分签到面板">
+<meta property="og:title" content="文档中心 — AI 积分签到面板">
+<meta property="og:description" content="项目概览、配置使用指南、AI 运维 Runbook、接口参考与 Windows 适配——随仓库自动更新。">
+<meta property="og:url" content="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html">
+<meta property="og:image" content="https://jui456.github.io/One-click-sign-in-for-AI-agent/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="文档中心 — AI 积分签到面板">
+<meta name="twitter:description" content="四份文档按身份分流：所有人 / 日常用户 / AI 运维 / 开发者。">
+<meta name="twitter:image" content="https://jui456.github.io/One-click-sign-in-for-AI-agent/og.png">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "文档中心",
+    "inLanguage": ["zh-CN", "en", "ja"],
+    "isPartOf": { "@type": "WebSite", "name": "AI 积分签到面板", "url": "https://jui456.github.io/One-click-sign-in-for-AI-agent/" }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://jui456.github.io/One-click-sign-in-for-AI-agent/" },
+      { "@type": "ListItem", "position": 2, "name": "文档中心", "item": "https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html" }
+    ]
+  }
+]
+</script>
 <style>
   :root {
     /* 视觉 token 同源官网与面板 */
@@ -354,13 +391,21 @@ function applyLang(lang) {
     b.classList.toggle("on", b.getAttribute("data-lang") === lang);
   });
   try { localStorage.setItem("wbpanel-lang", lang); } catch (e) {}
+  try {
+    var u = new URL(location.href);
+    if (lang === "zh") { u.searchParams.delete("lang"); } else { u.searchParams.set("lang", lang); }
+    history.replaceState(null, "", u);
+  } catch (e) {}
 }
 document.querySelectorAll(".lang").forEach(function (b) {
   b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
 });
 var _saved = null; try { _saved = localStorage.getItem("wbpanel-lang"); } catch (e) {}
+var _qs = null; try { _qs = new URLSearchParams(location.search).get("lang"); } catch (e) {}
 var _nav = (navigator.language || "zh-CN");
-applyLang(_saved || (_nav.indexOf("zh") === 0 ? "zh" : _nav.indexOf("ja") === 0 ? "ja" : "en"));
+var _init = (_qs && ["zh", "en", "ja"].indexOf(_qs) >= 0) ? _qs
+  : (_saved || (_nav.indexOf("zh") === 0 ? "zh" : _nav.indexOf("ja") === 0 ? "ja" : "en"));
+applyLang(_init);
 
 var _rv = document.querySelectorAll(".rv");
 if ("IntersectionObserver" in window) {

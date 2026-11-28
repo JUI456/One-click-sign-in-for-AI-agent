@@ -8,6 +8,64 @@
 <title>AI 积分签到面板 — WorkBuddy / TRAE / Qoder 一页签完</title>
 <meta name="description" content="开源本地签到面板：一键与定时签到 WorkBuddy / TRAE / Qoder，逐包积分明细与到期预警，全自动自愈。纯 Python 标准库，凭据只留在本机。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1d27'/%3E%3Cpath d='M16 34L26 45L48 20' stroke='%2334c77b' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='34' r='5' fill='%234d8dff' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='26' cy='45' r='5' fill='%23f0564f' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='48' cy='20' r='5' fill='%238b6ef0' stroke='%231a1d27' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/">
+<link rel="alternate" hreflang="zh-CN" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/">
+<link rel="alternate" hreflang="en" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/">
+<meta http-equiv="content-language" content="zh-CN">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI 积分签到面板">
+<meta property="og:title" content="AI 积分签到面板 — WorkBuddy / TRAE / Qoder 一页签完">
+<meta property="og:description" content="开源本地签到面板：一键与定时签到，逐包明细与到期预警，全自动自愈。纯 Python 标准库，凭据不出门。">
+<meta property="og:url" content="https://jui456.github.io/One-click-sign-in-for-AI-agent/">
+<meta property="og:image" content="https://jui456.github.io/One-click-sign-in-for-AI-agent/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI 积分签到面板 — WorkBuddy / TRAE / Qoder 一页签完">
+<meta name="twitter:description" content="一键与定时签到三平台，逐包明细与到期预警，全自动自愈。纯 Python 标准库，凭据不出门。">
+<meta name="twitter:image" content="https://jui456.github.io/One-click-sign-in-for-AI-agent/og.png">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AI 积分签到面板",
+    "alternateName": ["AI Check-in Panel", "AIポイントチェックインパネル"],
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Windows",
+    "softwareVersion": "1.0.0",
+    "datePublished": "2026-11-28",
+    "programmingLanguage": "Python",
+    "url": "https://jui456.github.io/One-click-sign-in-for-AI-agent/",
+    "downloadUrl": "https://github.com/JUI456/One-click-sign-in-for-AI-agent/releases/tag/v1.0.0",
+    "codeRepository": "https://github.com/JUI456/One-click-sign-in-for-AI-agent",
+    "author": { "@type": "Person", "name": "JUI456", "url": "https://github.com/JUI456" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "inLanguage": ["zh-CN", "en", "ja"],
+    "featureList": [
+      "一键与定时签到 WorkBuddy / TRAE / Qoder",
+      "逐包积分明细与到期预警（精确到秒）",
+      "TRAE / Qoder / WorkBuddy 三平台自动自愈",
+      "/api/doctor 九项链路体检",
+      "签到失败系统通知",
+      "多级缓存性能优化（完整采集 1.77s，缓存命中 0.02s）"
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "我的账号密码会上传到哪里？", "acceptedAnswer": { "@type": "Answer", "text": "不上传到任何地方。凭据保存在本机 config.json（权限 600，已被 .gitignore 排除，不会进仓库）；WorkBuddy 走本机客户端的本地通道，TRAE 读本机浏览器的 Cookie。服务只与三平台的官方 API 通信。" } },
+      { "@type": "Question", "name": "它怎么拿到我的登录态的？安全吗？", "acceptedAnswer": { "@type": "Answer", "text": "读取本机已有的登录凭据（客户端凭据文件、浏览器 Cookie、你主动录入的 PAT）并代你调用平台官方接口。所有请求都从你自己的电脑发出，面板不与任何第三方通信。" } },
+      { "@type": "Question", "name": "平台改了接口怎么办？会被风控吗？", "acceptedAnswer": { "@type": "Answer", "text": "接口为逆向所得、非官方授权，理论上存在账号被限制的风险，且曾发生一次上游升级导致读不到凭据（面板已适配）。内置体检可分段定位故障、自愈可自动恢复大部分场景，恢复不了的会明确提示操作位置。请自行评估并低调使用。" } },
+      { "@type": "Question", "name": "要花钱吗？Mac 关机会怎样？", "acceptedAnswer": { "@type": "Answer", "text": "项目本身免费（¥0）：纯标准库、开源。Mac 关机时定时签到不会执行，开机后 launchd 会补跑错过的日历任务；想要 7×24 在线可部署到免费云上运行 Qoder 部分。" } },
+      { "@type": "Question", "name": "Windows 真的能用吗？", "acceptedAnswer": { "@type": "Answer", "text": "v1.1 起支持：同一份代码按平台自动选择配置（路径候选、命名管道 IPC、PowerShell 气泡通知），附 open-panel.bat 一键启动。Windows 分支经 18 项自检形状校验，未经真机全量验证。" } }
+    ]
+  }
+]
+</script>
 <style>
   :root {
     /* 视觉 token 源自面板本体 index.html，官网与产品同源 */
@@ -878,13 +936,21 @@ function applyLang(lang) {
   });
   currentLang = lang;
   try { localStorage.setItem("wbpanel-lang", lang); } catch (e) {}
+  try {
+    var u = new URL(location.href);
+    if (lang === "zh") { u.searchParams.delete("lang"); } else { u.searchParams.set("lang", lang); }
+    history.replaceState(null, "", u);
+  } catch (e) {}
 }
 document.querySelectorAll(".lang").forEach(function (b) {
   b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
 });
 var _saved = null; try { _saved = localStorage.getItem("wbpanel-lang"); } catch (e) {}
+var _qs = null; try { _qs = new URLSearchParams(location.search).get("lang"); } catch (e) {}
 var _nav = (navigator.language || "zh-CN");
-applyLang(_saved || (_nav.indexOf("zh") === 0 ? "zh" : _nav.indexOf("ja") === 0 ? "ja" : "en"));
+var _init = (_qs && ["zh", "en", "ja"].indexOf(_qs) >= 0) ? _qs
+  : (_saved || (_nav.indexOf("zh") === 0 ? "zh" : _nav.indexOf("ja") === 0 ? "ja" : "en"));
+applyLang(_init);
 
 /* ===== 滚动渐显 ===== */
 var _rv = document.querySelectorAll(".rv");
