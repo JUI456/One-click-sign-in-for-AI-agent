@@ -185,19 +185,64 @@
   /* ===== features ===== */
   .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .feat {
+    position: relative;
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 26px 24px 24px; transition: transform .18s var(--ease-out), border-color .18s ease;
+    padding: 24px 24px 24px; overflow: hidden;
+    transition: transform .18s var(--ease-out), border-color .18s ease;
   }
+  .feat::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px;
+    background: rgba(255,255,255,.05); pointer-events: none; }
   .feat:hover { transform: translateY(-3px); border-color: #3a4150; }
-  .feat .num {
-    font-family: var(--font-mono); font-size: 12px; color: var(--muted);
-    display: flex; align-items: center; gap: 10px;
+  .feat .num { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .feat .num .ic {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 11px;
+    background: var(--card2); color: var(--text); flex: none;
   }
-  .feat .num svg { width: 19px; height: 19px; color: var(--text); }
-  .feat h3 { font-size: 17px; margin: 16px 0 8px; font-weight: 700; }
+  .feat .num .ic svg { width: 17px; height: 17px; }
+  .feat h3 { font-size: 17.5px; margin: 16px 0 8px; font-weight: 700; }
   .feat p { color: var(--muted); font-size: 14.5px; }
   .feat p b { color: var(--text); font-weight: 600; }
+  .feat .demo {
+    margin-top: 16px; border: 1px solid var(--line-soft); border-radius: 11px;
+    background: rgba(10,12,16,.55); padding: 12px 14px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .feat .demo .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .feat .demo .pill {
+    border: 1px solid var(--border); background: var(--card2); color: var(--text);
+    border-radius: 999px; padding: 2px 11px; font-size: 12px; white-space: nowrap;
+  }
+  .feat .demo .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .feat .demo .ok { color: var(--accent); }
+  .feat .demo .cap { font-size: 12px; color: var(--muted); opacity: .9; }
+  .feat .demo .track { flex: 1 1 auto; height: 6px; min-width: 60px; border-radius: 3px; background: var(--border); overflow: hidden; }
+  .feat .demo .track i { display: block; height: 100%; border-radius: 3px; }
+  .feat .demo .bar-row { display: flex; align-items: center; gap: 10px; }
+  .feat .demo .bar-row .nm { width: 4.5em; color: var(--text); white-space: nowrap; }
+  .feat .demo .bar-row .ex { color: var(--amber); white-space: nowrap; }
+  .feat .demo .bar-row .ex.crit { color: var(--red); font-weight: 600; }
+  .feat .demo .old { text-decoration: line-through; text-decoration-color: rgba(240,86,79,.7); color: var(--muted); }
+  .feat .demo .arrow { color: var(--muted); }
+  .feat .demo .new { color: var(--accent); }
+  .feat .demo .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .feat .demo .chip {
+    border: 1px solid var(--border); background: var(--card2); color: var(--muted);
+    border-radius: 7px; padding: 3px 9px; font-size: 12px; white-space: nowrap;
+  }
+  .feat .demo .chip i { font-style: normal; color: var(--accent); margin-right: 5px; }
+  .feat .demo .pass { color: var(--accent); font-weight: 600; margin-left: auto; }
+  .feat .demo .toast { display: flex; align-items: flex-start; gap: 11px; }
+  .feat .demo .toast svg { width: 17px; height: 17px; color: var(--amber); flex: none; margin-top: 1px; }
+  .feat .demo .toast b { display: block; color: var(--text); font-size: 12.5px; font-weight: 600; }
+  .feat .demo .toast span { color: var(--muted); }
+  .feat .demo .perf { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .feat .demo .perf .big { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .feat .demo .perf .big.g { color: var(--accent); }
+  .feat .demo .perf svg { width: 15px; height: 15px; color: var(--muted); align-self: center; }
   .feat.wide { grid-column: span 2; }
+  .feat.full { grid-column: 1 / -1; }
 
   /* ===== platforms ===== */
   .plat { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
@@ -442,53 +487,95 @@
       <p>功能围绕一个真实痛点长出来：三家的签到规则不同、积分包多、到期时间散落在各自官网里。面板把它们收敛到一页。</p>
     </div>
     <div class="feat-grid">
-      <div class="feat rv">
+      <div class="feat wide rv">
         <div class="num">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
           01
         </div>
-        <h3>一键 + 定时签到</h3>
-        <p>页面上点一下；打开面板时自动补签漏掉的；每天 09:30 由 launchd / 任务计划程序在后台静默完成，连网页都不用开。</p>
+        <h3>逐包明细与到期预警</h3>
+        <p>列出<b>全部资源包</b>的「已用 / 总量」与到期时间，精确到秒；标色规则与面板完全一致，⚡ 指出下一个会被消耗的包。</p>
+        <div class="demo" aria-hidden="true">
+          <div class="bar-row"><span class="nm">体验包</span><span class="track"><i style="width:42%;background:var(--red)"></i></span><span class="ex crit">剩 2 天</span></div>
+          <div class="bar-row"><span class="nm">签到奖励</span><span class="track"><i style="width:12%;background:var(--amber)"></i></span><span class="ex">剩 6 天</span></div>
+          <div class="cap">≤3 天标红 · ≤7 天标橙（条形数据为示意）</div>
+        </div>
       </div>
       <div class="feat rv d1">
         <div class="num">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg></span>
           02
         </div>
-        <h3>逐包明细与到期预警</h3>
-        <p>列出<b>全部资源包</b>的「已用 / 总量」与到期时间，精确到秒；≤3 天标红、≤7 天标橙，并标出下一个会被消耗的包。</p>
+        <h3>一键 + 定时签到</h3>
+        <p>页面上点一下；打开面板时自动补签漏掉的；每天 09:30 在后台静默完成，连网页都不用开。</p>
+        <div class="demo" aria-hidden="true">
+          <div class="row"><span class="pill">每天 09:30</span><span>launchd / schtasks</span></div>
+          <div class="row"><span class="dot" style="background:var(--blue)"></span><span class="dot" style="background:var(--red)"></span><span class="dot" style="background:var(--purple)"></span><span class="ok">三平台自动完成</span></div>
+        </div>
       </div>
-      <div class="feat rv d2">
+      <div class="feat rv">
         <div class="num">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
           03
         </div>
         <h3>全自动自愈</h3>
         <p>TRAE 会话过期自动抓新；Qoder 网页会话剩 3 天提前提醒续期；WorkBuddy 没开客户端，签到时自动拉起再签。</p>
-      </div>
-      <div class="feat wide rv">
-        <div class="num">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
-          04
+        <div class="demo" aria-hidden="true">
+          <div class="row"><span class="old">X-Cloudide-Session · 已过期</span></div>
+          <div class="row arrow">↓ 多库扫描 · 自动抓取</div>
+          <div class="row"><span class="new">新会话已写入 · JWT 换取成功</span></div>
         </div>
-        <h3>链路体检：出错时不用猜</h3>
-        <p>点一下「体检」，九项检查分段告诉你断在哪：是客户端没开、会话过期，还是平台改了接口。它读取的是平台接口，不改平台任何东西。</p>
       </div>
       <div class="feat rv d1">
         <div class="num">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          05
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+          04
         </div>
         <h3>失败才吵你</h3>
         <p>定时签到失败弹一条系统通知，成功保持沉默。无感的另一面是：坏了必须有人喊你。</p>
+        <div class="demo" aria-hidden="true">
+          <div class="toast">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <div><b>AI 签到面板</b><span>TRAE 签到失败：会话已过期，点卡片重新登录</span></div>
+          </div>
+        </div>
       </div>
       <div class="feat rv d2">
         <div class="num">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/></svg>
-          06
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/></svg></span>
+          05
         </div>
         <h3>为「常驻本机」做的降耗</h3>
-        <p>Cookie 扫描、状态、令牌多级缓存，后台标签页停止刷新：完整采集 1.77 秒，缓存命中 0.02 秒（本机实测）。</p>
+        <p>Cookie 扫描、状态、令牌多级缓存，后台标签页停止刷新——面板常驻也不占资源。</p>
+        <div class="demo" aria-hidden="true">
+          <div class="perf">
+            <span class="big">1.77s</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+            <span class="big g">0.02s</span>
+          </div>
+          <div class="cap">完整采集 → 缓存命中（本机实测）</div>
+        </div>
+      </div>
+      <div class="feat full rv">
+        <div class="num">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></span>
+          06
+        </div>
+        <h3>链路体检：出错时不用猜</h3>
+        <p>点一下「体检」，九项检查分段告诉你断在哪一环——是客户端没开、会话过期，还是平台改了接口。</p>
+        <div class="demo" aria-hidden="true">
+          <div class="chips">
+            <span class="chip"><i>✓</i>WB-1 IPC 入口</span>
+            <span class="chip"><i>✓</i>WB-2 本地服务</span>
+            <span class="chip"><i>✓</i>WB-3 认证转发</span>
+            <span class="chip"><i>✓</i>TRAE-1 Cookie</span>
+            <span class="chip"><i>✓</i>TRAE-2 JWT</span>
+            <span class="chip"><i>✓</i>QODER-1 PAT</span>
+            <span class="chip"><i>✓</i>QODER-2 token</span>
+            <span class="chip"><i>✓</i>QODER-3 会话</span>
+            <span class="chip"><i>✓</i>QODER-4 明细</span>
+            <span class="pass">9/9 通过</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
