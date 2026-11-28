@@ -68,6 +68,7 @@ flowchart TD
 cd "$PROJECT_DIR"   # 或 cd 进你找到的项目目录
 python3 server.py            # 默认仅本机可访问（127.0.0.1，更安全）
 python3 server.py --lan      # 需要手机/平板访问时加 --lan
+python3 server.py --selftest # 本地自检（18 项回归：路径/协议/纯函数/真实链路）
 # 本机打开 http://127.0.0.1:8787
 ```
 
@@ -78,7 +79,7 @@ python3 server.py --lan      # 需要手机/平板访问时加 --lan
 - **/api/status 30 秒短缓存**：多标签页/手机同开时避免重复采集；「🔄 刷新」按钮强制取最新。
 - **后台标签页停止自动刷新**：标签页隐藏时不拉数据，回到前台立即刷新一次。
 - **状态文件条件写盘**：`last_status.json` 内容没变就不写。
-- **失败主动通知**：定时/自动补签失败时弹 macOS 系统通知（成功保持静默）。
+- **失败主动通知**：定时/自动补签失败时弹系统通知（macOS 通知中心 / Windows 气泡提示，成功保持静默）。
 - **🔍 体检按钮**：`/api/doctor` 分段自检三平台链路（WB IPC 入口/连接/认证转发，TRAE Cookie/JWT，Qoder PAT/token/网页会话/逐包接口），10 秒定位断在哪一环。
 
 ## 手机 / 平板访问（同一 WiFi）
@@ -91,6 +92,23 @@ python3 server.py --lan      # 需要手机/平板访问时加 --lan
 - **手机端建议用常驻模式**（`python3 server.py` 或常驻 plist）。轻量模式靠页面心跳保活，手机锁屏/切走 App 时页面转为不可见、心跳停止，服务约 1 分钟后会自动关停。
 - 安全提醒：面板无登录鉴权，同一局域网内任何设备都能触发签到 / 改配置 / 停服务。只在可信的家庭网络开启，咖啡店、公司等公共网络下不要暴露。
 - 页面已做窄屏适配（≤520px 单列布局、输入框 16px 防 iOS 聚焦放大），无需额外配置。
+
+## Windows 使用（v1.1 起支持）
+
+同一份代码在 Windows 上按 Windows 配置自动运行（无需改代码）：
+
+- **启动**：双击 `open-panel.bat`（需要已安装 Python 并勾选 Add to PATH）；或命令行 `python server.py`。默认仅监听 `127.0.0.1`，手机访问加 `--lan`。
+- **定时签到**：用任务计划程序注册每天 09:30 的无界面签到（管理员 PowerShell）：
+  ```powershell
+  schtasks /Create /TN "CheckinPanel" /SC DAILY /ST 09:30 /TR "python C:\path\to\server.py --checkin-now"
+  ```
+- **三平台在 Windows 上的差异**：
+  - Qoder：与 macOS 完全一致（纯 HTTP + PAT）。
+  - TRAE：签到逻辑一致；「自动抓会话」读取 `%APPDATA%\ZCode` 下的 Cookie 库（需在 Windows 版 ZCode 里登录过 trae.cn）。
+  - WorkBuddy：凭据文件在 `%LOCALAPPDATA%\CodeBuddyExtension\Data\Public\auth\`（候选列表自动尝试 Local/Roaming）；客户端 IPC 走命名管道 `\\.\pipe\wbipc-...`（endpoint.json 位置与 mac 相同，均为 `~/.workbuddy/wbipc/`）。客户端未运行时签到会自动拉起。
+- **失败通知**：Windows 用 PowerShell 气泡提示（macOS 用通知中心），行为一致。
+- **自检**：`python server.py --selftest` 可在任何平台一键回归（路径解析含模拟的 win/linux 分支校验、wbipc 协议自洽、纯函数、真实链路探测）。
+- 说明：Windows 的 wbipc 命名管道与客户端拉起路径为按官方客户端源码推导的实现，未经 Windows 真机验证；失败时面板会如实降级提示，不影响 Qoder/TRAE。
 
 ## 三个平台的凭据来源
 

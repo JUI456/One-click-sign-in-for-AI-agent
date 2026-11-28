@@ -2,7 +2,7 @@
 
 > 本文档面向 **AI 助手 / 自动化脚本**，目标：无需人工介入，按步骤把 checkin-panel 跑起来并完成一次签到。
 > 凡是「AI 应执行」的动作一律用代码块给出**可直接执行**的命令；凡是「判定条件」都给了**预期输出**便于自动分支。
-> **进阶阅读**：三个平台上游接口的实测细节（鉴权头、错误码、坑）与 Windows 适配评估见《接口参考与Windows适配.md》；改代码前必读其"维护注意事项"。
+> **进阶阅读**：三个平台上游接口的实测细节（鉴权头、错误码、坑）与 Windows 适配评估及已实施方案见《接口参考与Windows适配.md》；改代码前必读其"维护注意事项"。
 
 **项目路径不固定**：不同用户的用户名、zcode 工作区位置都可能不同，本指南一律用变量 `$PROJECT_DIR` 引用项目根目录，并优先通过下面的「自动定位」拿到真实路径，不写死任何用户名。
 
@@ -10,9 +10,9 @@
 
 ## 0. 前置约定
 
-- 默认在 macOS 运行（WorkBuddy 凭据自动读取、TRAE 无感自愈依赖 ZCode 内置浏览器）；Windows 适配评估见《接口参考与Windows适配.md》。
+- 同一份代码在 **macOS 与 Windows** 上均自动按平台选择配置（路径/IPC/通知/启动脚本）；平台差异与已实施方案见《接口参考与Windows适配.md》第二节。
 - 所有操作都基于 `$PROJECT_DIR` 变量，不依赖当前工作目录，也不写死任何用户名。
-- 端口默认 `8787`；若被占用改用 `--port <新端口>`。
+- 端口默认 `8787`；若被占用改用 `--port <新端口>`。服务默认只监听 `127.0.0.1`，开放局域网加 `--lan`。
 
 ### 0.1 定位项目路径（第一步，必须）
 
@@ -47,6 +47,13 @@ test -f "$PROJECT_DIR"/server.py && echo "project OK" || echo "project MISSING"
 判定：
 - `python3 --version` 需 ≥ 3.8（标准库即可，无需 pip 安装任何包）。
 - 输出 `project OK` 才算路径正确。
+
+环境自检后建议跑一次内置自检（18 项回归：平台路径候选含模拟 win/linux 分支、wbipc 协议自洽、纯函数、真实 Cookie/通知链路）：
+
+```bash
+python3 "$PROJECT_DIR"/server.py --selftest
+# 期望末行: 自检结果: 18/18 通过（exit code 0）
+```
 
 ---
 
@@ -123,7 +130,11 @@ curl -s http://127.0.0.1:8787/api/history | python3 -m json.tool
 | `configured` | `false` 表示该平台还需配置（WB 看客户端登录，Qoder 看 PAT） |
 | `needs_relogin` | `true` 表示 TRAE 会话过期，需走第 5 节自愈 |
 | `needs_pat` | `true` 表示 Qoder 缺 PAT |
-| `checked_in_today` | 当天是否已签 |
+| `checked_in_today` | 当天是否已签；`null` + `no_campaign_today:true` = 官方当天无签到活动（非故障） |
+| `no_campaign_today` | `true` 表示活动列表拉到了但没有 CLAIM_BENEFIT 签到活动（轮空/下线） |
+| `needs_web_relogin` / `web_reason` | Qoder 网页会话失效（`expired`/`no-cookie`/`http-xxx`/`empty`）；只影响逐包明细，签到与总额度不受影响 |
+| `web_session_days_left` | Qoder 网页会话剩余天数（≤3 时前端提前预警续期） |
+| `encrypted_token` | WorkBuddy 卡片专属：`true` 表示客户端在运行但 wbipc 通道不可用（需客户端运行+登录） |
 | `ok` | 本次拉取是否成功 |
 | `mode` | 运行模式：`{"idle_timeout": 秒, "resident": true/false}`。`idle_timeout>0` 为轻量模式（关标签页即停，空闲超过该秒数自动关），`resident:true` 为常驻 |
 
@@ -152,15 +163,23 @@ curl -s -X POST http://127.0.0.1:8787/api/config \
   -d '{"qoder_pat":"<粘贴的PAT>","qoder_region":"china"}'
 ```
 
-### 5.3 WorkBuddy 未配置
-无需填令牌。检查本机客户端是否登录：
+### 5.3 WorkBuddy 不可用（5.8.3 起凭据加密，走客户端本地服务）
+WorkBuddy 无需填令牌，但依赖**客户端运行 + 登录**（面板经其 wbipc 本地 IPC 代发认证请求）。排查顺序：
 
 ```bash
-test -f "$HOME/Library/Application Support/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info" \
-  && echo "WB client logged in" || echo "WB client NOT logged in"
+# 1) 一键分段体检（推荐，直接看断在哪一环）
+curl -s http://127.0.0.1:8787/api/doctor | python3 -m json.tool
+# 看 WB-1(WBIPC_ENDPOINT 存在)/WB-2(客户端本地服务可连)/WB-3(认证转发 HTTP 200)
+
+# 2) WB-2 不通 = 客户端没运行。纯状态查询不会拉起客户端；触发一次签到动作即可自动拉起：
+curl -s -X POST http://127.0.0.1:8787/api/checkin \
+  -H "Content-Type: application/json" -d '{"platform":"workbuddy","source":"manual"}'
+# 客户端未运行时会自动 open -a WorkBuddy（Windows 为启动 exe），等就绪后重试（10 分钟节流）
+
+# 3) 若 status 返回 encrypted_token:true 且 WB-2 通 → 客户端在运行但未登录，提示用户登录客户端
 ```
 
-显示 `NOT logged in` → 提示用户先登录 WorkBuddy 客户端再刷新面板。
+旧版客户端（accessToken 仍为明文 JSON）时面板自动回退为直连官方接口，行为与历史版本一致。
 
 ---
 
@@ -194,6 +213,12 @@ curl -s -X POST http://127.0.0.1:8787/api/config \
 | `GET /api/heartbeat` | 心跳保活（前端页面可见时每 15 秒上报一次），仅刷新 `LAST_ACTIVITY`；用于轻量模式“关标签页即停” |
 | `POST /api/mode` | 运行时切换模式：`{"resident": true}` → 常驻（关标签页也保持运行）；`{"resident": false}` → 轻量（关标签页即停）。立即生效，无需重启；前端「🍃 轻量 / 🔒 常驻」按钮即调用它 |
 | `/api/status` 的 `mode` 字段 | 同上 `idle_timeout` / `resident`，便于前端展示当前模式 |
+| `GET /api/doctor` | 🔍 链路体检：分段自检三平台（WB IPC 入口/连接/认证转发；TRAE Cookie/换JWT；Qoder PAT/token/网页会话/逐包接口）。前端「体检」按钮即调用它 |
+| `POST /api/grab_qoder` | Qoder 网页会话轮询获取（前端「重新登录」后每 5 秒调用一次，绕过 Cookie 缓存） |
+| `GET /api/test_trae_session` | 测试当前 TRAE 会话是否有效（设置弹窗的「测试会话」按钮） |
+
+**失败通知**：定时/自动补签（`--checkin-now`、自动补签）失败时，服务端会弹系统通知（macOS 通知中心 / Windows PowerShell 气泡），成功静默——AI 排障时可先问用户是否收到过通知。
+**缓存注意**：`/api/status` 有 30 秒短缓存（`?fresh=1` 强制最新）；ZCode Cookie 扫描缓存 5 分钟（`grab_trae`/`grab_qoder` 轮询与 doctor 自动绕过）。排障读状态时若怀疑是旧数据，用 `?fresh=1`。
 
 ---
 

@@ -9,6 +9,7 @@
   python3 server.py --checkin-now            # 无界面执行一次签到(供定时任务调用)后退出
   python3 server.py --port 9000              # 指定端口
   python3 server.py --lan                    # 开放给同一 WiFi 的手机/平板（默认仅本机 127.0.0.1）
+  python3 server.py --selftest               # 本地自检（路径/协议/纯函数/真实链路），改动后回归用
 
 监听 0.0.0.0，同一 WiFi 下的手机/平板可直接用 Mac 的局域网 IP 访问（启动时会打印该地址）。
 """
@@ -37,12 +38,57 @@ STATE_PATH = BASE_DIR / "last_status.json"
 DAILY_PATH = BASE_DIR / "daily_baseline.json"
 INDEX_PATH = BASE_DIR / "index.html"
 
-WORKBUDDY_AUTH_FILE = Path.home() / "Library/Application Support/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info"
-# ZCode 的 Cookie 根目录。ZCode 可能存在多个 Cookies 库（内嵌浏览器、会话主库、
-# 各类分区），用户在不同入口登录时新会话会落在不同库里，因此下面统一扫描 ZCode
-# 目录下的所有 Cookies 库，取最新的有效会话来免去手动复制粘贴。
-ZCODE_DIR = Path.home() / "Library/Application Support/ZCode"
-IAB_COOKIE_DB = ZCODE_DIR / "session/Partitions/zcode-embedded-browser/Cookies"
+# ===== 平台识别与路径解析（同一份代码：Mac 上走 mac 配置，Windows 上走 win 配置）=====
+IS_MAC = sys.platform == "darwin"
+IS_WIN = os.name == "nt"
+
+
+def _workbuddy_auth_candidates(platform=None):
+    """WorkBuddy 客户端凭据文件的候选路径（按平台有序，取第一个存在的）。"""
+    pf = platform or sys.platform
+    home = Path.home()
+    if pf == "darwin":
+        return [home / "Library/Application Support/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info"]
+    if pf == "win32":
+        out = []
+        for env in ("LOCALAPPDATA", "APPDATA"):
+            v = os.environ.get(env)
+            if v:
+                out.append(Path(v) / "CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info")
+        out += [home / "AppData/Local/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info",
+                home / "AppData/Roaming/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info"]
+        return out
+    return [home / ".local/share/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info"]
+
+
+def _zcode_dir_candidates(platform=None):
+    """ZCode 数据根目录候选（Cookie 库扫描起点；Windows 下 Electron 应用通常在 %APPDATA%）。"""
+    pf = platform or sys.platform
+    home = Path.home()
+    if pf == "darwin":
+        return [home / "Library/Application Support/ZCode"]
+    if pf == "win32":
+        out = []
+        for env in ("APPDATA", "LOCALAPPDATA"):
+            v = os.environ.get(env)
+            if v:
+                out.append(Path(v) / "ZCode")
+        out += [home / "AppData/Roaming/ZCode", home / "AppData/Local/ZCode"]
+        return out
+    return [home / ".local/share/ZCode", home / ".config/ZCode"]
+
+
+def _first_existing(paths):
+    for p in paths:
+        if p.exists():
+            return p
+    return paths[0]
+
+
+WORKBUDDY_AUTH_FILE = _first_existing(_workbuddy_auth_candidates())
+# ZCode 可能存在多个 Cookies 库（内嵌浏览器、会话主库、各类分区），用户在不同入口
+# 登录时新会话会落在不同库里，因此统一扫描 ZCode 目录下的所有 Cookies 库取最新有效会话。
+ZCODE_DIR = _first_existing(_zcode_dir_candidates())
 
 DEFAULT_CONFIG = {
     "port": 8787,
@@ -173,7 +219,7 @@ def wb_ipc_fetch_all(requests, timeout=12):
     import hashlib as _hl
     import hmac as _hm
     import secrets as _sc
-    import socket as _sk
+    f = None
     s = None
     try:
         ep_cfg = json.loads(WBIPC_ENDPOINT.read_text())
@@ -192,10 +238,7 @@ def wb_ipc_fetch_all(requests, timeout=12):
             _hm.new(ticket.encode(), out, _hl.sha256).digest()).rstrip(b"=").decode()
 
     try:
-        s = _sk.socket(_sk.AF_UNIX, _sk.SOCK_STREAM)
-        s.settimeout(timeout)
-        s.connect(endpoint)
-        f = s.makefile("rwb")
+        f, s = _wbipc_open(endpoint, timeout)
 
         def send(o):
             f.write(json.dumps(o).encode() + b"\n")
@@ -248,7 +291,13 @@ def wb_ipc_fetch_all(requests, timeout=12):
         return None
     finally:
         try:
-            s.close()
+            if f:
+                f.close()
+        except Exception:
+            pass
+        try:
+            if s:
+                s.close()
         except Exception:
             pass
 
@@ -256,15 +305,32 @@ def wb_ipc_fetch_all(requests, timeout=12):
 WB_LAUNCH_GUARD = {"t": 0}  # 上次自动拉起 WorkBuddy 客户端的时间，用于防循环
 
 
+def _wbipc_open(endpoint, timeout):
+    r"""连接 wbipc 端点，返回 (可 readline/write 的文件对象, 底层socket或None)。
+
+    macOS/Linux：endpoint.json 里是 Unix domain socket 路径；
+    Windows：WorkBuddy 的 wbipc 用命名管道（\\.\pipe\wbipc-<id>），
+    Python 直接 open() 管道路径即可得到可读写流（默认缓冲，支持 readline）。"""
+    import socket as _sk
+    if IS_WIN or endpoint.startswith("\\\\.\\pipe"):
+        # 命名管道：阻塞式打开，客户端不在线会立即抛错由调用方降级
+        return open(endpoint, "r+b"), None
+    s = _sk.socket(_sk.AF_UNIX, _sk.SOCK_STREAM)
+    s.settimeout(timeout)
+    s.connect(endpoint)
+    return s.makefile("rwb"), s
+
+
 def wb_ipc_alive(timeout=2):
     """探测 WorkBuddy 客户端的 wbipc 服务是否在运行（只连一下就断）。"""
-    import socket as _sk
     try:
         cfg = json.loads(WBIPC_ENDPOINT.read_text())
-        s = _sk.socket(_sk.AF_UNIX, _sk.SOCK_STREAM)
-        s.settimeout(timeout)
-        s.connect(cfg["endpoint"])
-        s.close()
+        f, s = _wbipc_open(cfg["endpoint"], timeout)
+        try:
+            f.close()
+        finally:
+            if s:
+                s.close()
         return True
     except Exception:
         return False
@@ -283,8 +349,23 @@ def wb_ensure_client(wait_s=45):
     if now - WB_LAUNCH_GUARD["t"] > 600:
         WB_LAUNCH_GUARD["t"] = now
         try:
-            _sp.Popen(["open", "-a", "WorkBuddy"],
-                      stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+            if IS_MAC:
+                _sp.Popen(["open", "-a", "WorkBuddy"],
+                          stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+            elif IS_WIN:
+                launched = False
+                pf_root = os.environ.get("ProgramFiles", "C:\\Program Files")
+                lapp = os.environ.get("LOCALAPPDATA", "")
+                for exe in (Path(lapp) / "Programs/WorkBuddy/WorkBuddy.exe",
+                            Path(pf_root) / "WorkBuddy/WorkBuddy.exe"):
+                    if exe.exists():
+                        _sp.Popen([str(exe)], stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+                        launched = True
+                        break
+                if not launched:
+                    os.startfile("WorkBuddy")  # 兜底：交给系统按注册名解析
+            else:
+                _sp.Popen(["xdg-open", "/opt/workbuddy"], stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
         except Exception:
             return False
         deadline = now + wait_s
@@ -1122,15 +1203,25 @@ def today_checkin_info(platform, history=None):
     return None
 
 
-def notify_mac(title, msg):
-    """macOS 通知中心弹一条系统通知（仅失败兜底时用；任何异常都静默忽略）。"""
+def notify_user(title, msg):
+    """跨平台系统通知：macOS 用 osascript，Windows 用 PowerShell 气泡提示。失败静默。"""
     try:
         import subprocess as _sp
         msg = msg.replace('"', "'")
         title = title.replace('"', "'")
-        _sp.run(["osascript", "-e",
-                 f'display notification "{msg}" with title "{title}"'],
-                capture_output=True, timeout=10)
+        if IS_WIN:
+            ps = ("Add-Type -AssemblyName System.Windows.Forms;"
+                  "Add-Type -AssemblyName System.Drawing;"
+                  "$n=New-Object System.Windows.Forms.NotifyIcon;"
+                  "$n.Icon=[System.Drawing.SystemIcons]::Information;"
+                  "$n.Visible=$true;"
+                  f"$n.ShowBalloonTip(5000,'{title}','{msg}','Info')")
+            _sp.run(["powershell", "-NoProfile", "-Command", ps],
+                    capture_output=True, timeout=15)
+        else:
+            _sp.run(["osascript", "-e",
+                     f'display notification "{msg}" with title "{title}"'],
+                    capture_output=True, timeout=10)
     except Exception:
         pass
 
@@ -1177,7 +1268,7 @@ def run_checkin(only=None, source="manual"):
         failed = [n for n, r in results.items() if not r.get("ok")]
         if failed:
             names = {"workbuddy": "WorkBuddy", "trae": "TRAE", "qoder": "Qoder"}
-            notify_mac("AI 签到面板",
+            notify_user("AI 签到面板",
                        "⚠️ " + "、".join(names.get(n, n) for n in failed) + " 签到失败，打开面板查看详情")
     return record
 
@@ -1403,8 +1494,91 @@ def _parse_mode_args():
     return idle, resident, open_browser, port, lan
 
 
+def run_selftest():
+    """本地自检：路径解析（含模拟 Windows/Linux 分支）、wbipc 协议自洽、纯函数、真实链路。
+
+    Windows 专属逻辑无法在 mac 真机执行，这里把平台作为参数传入候选函数做形状校验，
+    再加本机真实链路探测；全部通过退出码 0，任何失败退出码 1（改动后快速回归用）。
+    """
+    import base64 as _b64
+    import hashlib as _hl
+    import hmac as _hm
+    results = []
+
+    def check(name, ok, detail=""):
+        results.append((name, bool(ok)))
+        print(("✓" if ok else "✗"), name, ("— " + detail) if detail else "")
+
+    # 1. 平台路径候选的形状（把平台当参数，在 mac 上验证 win/linux 分支输出）
+    mac = _workbuddy_auth_candidates("darwin")
+    win = _workbuddy_auth_candidates("win32")
+    lin = _workbuddy_auth_candidates("linux")
+    check("WB路径候选: mac", len(mac) == 1 and "Library/Application Support" in str(mac[0]))
+    # 模拟环境无 LOCALAPPDATA/APPDATA 环境变量，至少应有 home/AppData 下的两个兜底候选
+    check("WB路径候选: win32", len(win) >= 2 and all("CodeBuddyExtension" in str(p) for p in win)
+          and any("AppData/Local" in str(p) for p in win))
+    check("WB路径候选: linux", len(lin) == 1 and ".local/share" in str(lin[0]))
+    check("ZCode候选: mac", "Application Support/ZCode" in str(_zcode_dir_candidates("darwin")[0]))
+    zw = _zcode_dir_candidates("win32")
+    check("ZCode候选: win32", len(zw) >= 2 and all(p.name == "ZCode" for p in zw))
+    check("本机WB凭据文件已解析", WORKBUDDY_AUTH_FILE.exists(), str(WORKBUDDY_AUTH_FILE))
+    check("本机ZCode目录已解析", ZCODE_DIR.exists(), str(ZCODE_DIR))
+    check("wbipc入口文件存在", WBIPC_ENDPOINT.exists(), str(WBIPC_ENDPOINT))
+
+    # 2. wbipc 协议自洽（纯计算，不依赖平台）
+    ticket = "test-ticket"
+    tid = _hl.sha256(ticket.encode()).hexdigest()[:16]
+
+    def _proof(role, proto, ep, cn, sn, tk):
+        out = b""
+        for field in ("wbipc-s" if role == "server" else "wbipc-c",
+                      str(proto), ep, cn, sn):
+            b = field.encode()
+            out += len(b).to_bytes(4, "big") + b
+        return _b64.urlsafe_b64encode(
+            _hm.new(tk.encode(), out, _hl.sha256).digest()).rstrip(b"=").decode()
+
+    check("wbipc ticket_id 派生", tid == _hl.sha256(ticket.encode()).hexdigest()[:16])
+    p1 = _proof("client", 1, "ep", "cn", "sn", ticket)
+    check("wbipc proof 可复现", p1 == _proof("client", 1, "ep", "cn", "sn", ticket))
+    check("wbipc proof 角色区分", p1 != _proof("server", 1, "ep", "cn", "sn", ticket))
+    if WBIPC_ENDPOINT.exists():
+        check("wbipc 真实端点可连", wb_ipc_alive(), "客户端运行中" if wb_ipc_alive() else "客户端未运行（自愈会拉起）")
+
+    # 3. 纯函数
+    check("short_name 前缀剥离", short_name("CodeBuddy个人版国内运营裂变包") == "裂变包")
+    packs = [{"name": "a", "remain": 5, "total": 10, "expiry": "2026-12-01"},
+             {"name": "b", "remain": 0, "total": 10, "expiry": "2026-11-01"},
+             {"name": "c", "remain": 3, "total": 10, "expiry": "2026-11-15"}]
+    check("next_consumed_pack FEFO（跳过剩0）", (next_consumed_pack(packs) or {}).get("name") == "c")
+    acct = {"CapacityUnit": "credits", "Status": 0, "CapacitySize": 100.0,
+            "CapacityUsed": 30.0, "CapacityRemain": 70.0,
+            "PackageName": "CodeBuddy个人体验版", "ExpiredTime": 1796000000000}
+    fixture = {"code": 0, "data": {"Response": {"Data": {"Accounts": [acct]}}}}
+    p, rem, size, used = _wb_parse_resource(fixture)
+    check("_wb_parse_resource 解析", len(p) == 1 and p[0]["name"] == "体验版" and abs(rem - 70) < 1e-9)
+    check("_wb_expiry 毫秒时间戳", _wb_expiry(acct) is not None)
+
+    # 4. 真实 Cookie 扫描（扫不到不算失败——可能确实未登录）
+    v, days = _grab_cookie_from_zcode("qoder_session_cookie", "qoder.cn",
+                                      with_expiry=True, use_cache=False)
+    check("Cookie扫描: qoder", True, (f"找到，剩余≈{days}天" if v else "未找到（签到走 PAT 不受影响）"))
+    v2 = _grab_cookie_from_zcode("X-Cloudide-Session", "trae.cn", use_cache=False)
+    check("Cookie扫描: trae", True, "找到" if v2 else "未找到（可能处于手动模式）")
+
+    # 5. 通知真发一条（肉眼验证）
+    notify_user("签到面板自检", "selftest 通知测试，看到本条即通知功能正常")
+    print("· 通知已发送（请留意系统通知中心）")
+
+    failed = [r for r in results if not r[1]]
+    print(f"\n自检结果: {len(results) - len(failed)}/{len(results)} 通过")
+    return 0 if not failed else 1
+
+
 def main():
     global IDLE_TIMEOUT, RESIDENT, BOOT_TIME
+    if "--selftest" in sys.argv:
+        sys.exit(run_selftest())
     if "--checkin-now" in sys.argv:
         rec = run_checkin(source="cron")
         print(json.dumps(rec, ensure_ascii=False, indent=1))

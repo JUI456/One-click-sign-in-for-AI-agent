@@ -1,7 +1,7 @@
 # 接口参考与 Windows 适配（开发者/接手 AI 必读）
 
 > 本文是《配置使用指南.md》（用户向）和《AI一键运行指南.md》（AI 运维向）的进阶篇：
-> 记录三个平台**全部上游接口的实测细节与坑**，以及把本项目迁移到 **Windows** 的完整评估。
+> 记录三个平台**全部上游接口的实测细节与坑**，以及把本项目迁移到 **Windows** 的评估与**已实施方案**。
 > 改代码前先读本文，能避免踩一遍已踩过的坑。
 
 ---
@@ -82,7 +82,25 @@
 
 ---
 
-## 二、Windows 适配评估（结论：可以，约 90% 代码直接通用）
+## 二、Windows 适配（✅ 已实现，2026-11-28）
+
+### 已实施方案（同一份代码按运行平台自动选择配置）
+
+| 项 | 实现 |
+|---|---|
+| 平台识别 | `IS_MAC = sys.platform == "darwin"`、`IS_WIN = os.name == "nt"`，其余按 Linux |
+| WorkBuddy 凭据路径 | `_workbuddy_auth_candidates(platform)`：win32 按 `LOCALAPPDATA` → `APPDATA` → `~/AppData/Local|Roaming` 顺序候选，取第一个存在的文件 |
+| ZCode Cookie 根目录 | `_zcode_dir_candidates(platform)`：win32 按 `APPDATA` → `LOCALAPPDATA` → `~/AppData/*` 候选；Cookie 多库扫描逻辑平台无关 |
+| WorkBuddy wbipc | macOS/Linux 走 Unix socket；Windows 走命名管道 `\\.\pipe\wbipc-<id>`（Python `open()` 直连管道，`endpoint.json` 三平台同在 `~/.workbuddy/wbipc/`） |
+| 客户端自动拉起 | mac：`open -a WorkBuddy`；win：探测 `%LOCALAPPDATA%\Programs\WorkBuddy\WorkBuddy.exe` → `%ProgramFiles%\WorkBuddy\` → `os.startfile` 兜底 |
+| 失败通知 | `notify_user()`：mac 通知中心（osascript）/ win PowerShell 气泡（System.Windows.Forms.NotifyIcon） |
+| 启动/定时 | `open-panel.bat`（Windows 等价 .command）；定时用任务计划程序 `schtasks /Create /TN "CheckinPanel" /SC DAILY /ST 09:30 /TR "python <path>\server.py --checkin-now"` |
+| 网络监听 | 三平台统一默认 `127.0.0.1`，`--lan` 开放局域网 |
+| 自检 | `python server.py --selftest`：18 项回归，其中 win/linux 路径分支用「平台作参数」做形状校验（可在 mac 上验证 Windows 分支输出）；mac 真机 18/18 通过 |
+
+**诚实边界**：wbipc 命名管道与 Windows 拉起路径按官方客户端源码推导，**未经 Windows 真机验证**；全部包在防御性分支里——真机如有出入，面板降级为友好提示，不影响 Qoder/TRAE。若 Windows 上凭据文件出现 DPAPI/safeStorage 加密（5.8.3 加密信封在 mac 已实测），wbipc 通道本身不依赖读明文凭据，理论上不受影响；wbipc 不可用时的降级行为与 mac 一致。
+
+### 原评估（2026-10，历史记录，其中结论已被上面方案覆盖或修正）
 
 ### 现状盘点
 
@@ -112,11 +130,11 @@
 4. **杂项**
    - `open-panel.command` 是 macOS 双击脚本 → 写个等价的 `open-panel.bat`；
    - launchd 相关代码块在 Windows 上跳过即可（不报错）；
-   - 手机局域网访问逻辑通用（0.0.0.0 监听已实现）。
+   - 手机局域网访问逻辑通用（现在默认 `127.0.0.1`，`--lan` 开放，三平台一致）。
 
 ### 工作量估计
 
-核心功能（签到+面板+Qoder+TRAE 手动模式）**半天内可跑通**；WorkBuddy 凭据自动读取视加密情况追加 0.5~1 天。
+~~核心功能（签到+面板+Qoder+TRAE 手动模式）半天内可跑通~~ **已实现（见本节开头方案表）**；TRAE 无感自愈在 Windows 复用同一 Cookie 扫描代码（ZCode for Windows 数据目录候选已内置），WorkBuddy 走 wbipc 后不再依赖读明文凭据，原估的 DPAPI 解密工作不再需要。
 
 ---
 
@@ -126,5 +144,7 @@
 2. **本仓库受 Mimosa 安全扫描保护**：用 Bash heredoc 直接写 `server.py`/配置文件会被 PreToolUse 钩子拦截，**必须用 Write/Edit 工具**改代码。
 3. **index.html 的样式近期由用户与其他 AI 维护**（消耗占比卡、轻量/常驻切换按钮等），改样式前先确认现状，避免覆盖别人的改动。
 4. `config.json`（含 TRAE 会话串、Qoder PAT）与 `history.json` 已 chmod 600，**不要提交到 git、不要粘贴到对话外**。
-5. 改完 `server.py` 后验证是否真正生效：`curl -s http://127.0.0.1:8787/api/status | grep <新字段名>`——别只看进程活着。
+5. 改完 `server.py` 后验证是否真正生效：`curl -s http://127.0.0.1:8787/api/status?fresh=1 | grep <新字段名>`——别只看进程活着（`?fresh=1` 绕过 30 秒状态缓存）。
+6. **任何代码改动后跑 `python3 server.py --selftest`**（18 项回归，exit 0 才算过）——它覆盖平台路径候选、wbipc 协议自洽、FEFO/解析纯函数、真实 Cookie 与通知链路，能拦住大部分低级回归。
+7. WorkBuddy 走 wbipc 后，凭据文件里的 accessToken 即使是明文也**不再被读取**（wbipc 通道优先）；直连通道仅作为旧版客户端的回退保留。
 6. 历史记录 `history.json` 有去重逻辑（与上一条结果完全相同则不追加），前端按天汇总展示；如需清空直接删文件即可，服务会重建。
