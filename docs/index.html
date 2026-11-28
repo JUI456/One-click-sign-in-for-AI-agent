@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1117">
+<meta name="color-scheme" content="dark">
 <title>AI 积分签到面板 — WorkBuddy / TRAE / Qoder 一页签完</title>
 <meta name="description" content="开源本地签到面板：一键与定时签到 WorkBuddy / TRAE / Qoder，逐包积分明细与到期预警，全自动自愈。纯 Python 标准库，凭据只留在本机。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1d27'/%3E%3Cpath d='M16 34L26 45L48 20' stroke='%2334c77b' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='34' r='5' fill='%234d8dff' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='26' cy='45' r='5' fill='%23f0564f' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='48' cy='20' r='5' fill='%238b6ef0' stroke='%231a1d27' stroke-width='2'/%3E%3C/svg%3E">
@@ -55,7 +56,7 @@
     background: rgba(15,17,23,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
-  header.site .wrap { display: flex; align-items: center; gap: 14px; height: 62px; }
+  header.site .wrap { display: flex; align-items: center; gap: 12px; height: 62px; }
   .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 15px; }
   .logo {
     display: grid; place-items: center; width: 34px; height: 34px; flex: none;
@@ -63,13 +64,22 @@
     box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset;
   }
   .logo svg { width: 22px; height: 22px; display: block; }
-  header.site nav { margin-left: auto; display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
+  header.site nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
   header.site nav a { padding: 6px 2px; }
   header.site nav a:hover { color: var(--text); }
   header.site .ver {
     font-family: var(--font-mono); font-size: 12px; color: var(--muted);
     border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; white-space: nowrap;
   }
+  .langs { display: flex; gap: 6px; margin-left: 2px; }
+  .lang {
+    width: 32px; height: 24px; padding: 0; border-radius: 5px; overflow: hidden;
+    border: 1px solid var(--border); background: transparent; cursor: pointer;
+    display: block; line-height: 0;
+  }
+  .lang svg { width: 100%; height: 100%; display: block; }
+  .lang:hover { border-color: var(--muted); }
+  .lang.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .gh-btn {
     display: inline-flex; align-items: center; justify-content: center;
     width: 38px; height: 38px; border-radius: 10px;
@@ -150,7 +160,7 @@
   .mock.in .row:nth-child(1) .ck { animation: draw .5s var(--ease-out) .45s forwards; }
   .mock.in .row:nth-child(2) .ck { animation: draw .5s var(--ease-out) .85s forwards; }
   .mock.in .row:nth-child(3) .ck { animation: draw .5s var(--ease-out) 1.25s forwards; }
-  .mock.in .row:nth-child(1) .st, .mock.in .row:nth-child(2) .st, .mock.in .row:nth-child(3) .st { opacity: 0; animation: fadein .4s ease forwards; }
+  .mock.in .row .st { opacity: 0; animation: fadein .4s ease forwards; }
   .mock.in .row:nth-child(1) .st { animation-delay: .45s; }
   .mock.in .row:nth-child(2) .st { animation-delay: .85s; }
   .mock.in .row:nth-child(3) .st { animation-delay: 1.25s; }
@@ -267,7 +277,7 @@
     color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 5px 13px;
     white-space: nowrap;
   }
-  .plat-note { padding: 15px 28px; background: var(--card2); color: var(--muted); font-size: 13px; }
+  .plat-note { padding: 15px 28px; background: var(--card2); color: var(--muted); font-size: 14px; }
 
   /* ===== quick start ===== */
   .qs { display: grid; grid-template-columns: 1.05fr .95fr; gap: 14px; align-items: start; }
@@ -329,7 +339,7 @@
   footer.site a:hover { color: var(--text); }
   .risk { margin-top: 14px; font-size: 14px; line-height: 1.65; color: #9aa1b0; max-width: 66em; }
 
-  /* ===== 滚动渐显（无 JS / 减少动效时全部直接可见）===== */
+  /* ===== 滚动渐显 ===== */
   .js .rv { opacity: 0; transform: translateY(14px); }
   .js .rv.in { opacity: 1; transform: none; transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
   .js .rv.in.d1 { transition-delay: .08s; }
@@ -361,21 +371,24 @@
   }
   @media (max-width: 768px) {
     .wrap { padding-left: 20px; padding-right: 20px; }
-    header.site { position: static; }  /* 窄屏取消吸顶：内容优先，避免遮挡 */
+    header.site { position: static; }
     header.site nav { display: none; }
     section { padding: 68px 0; }
     section.tight { padding: 56px 0; }
     .cta-band { padding: 68px 0; }
     .hero .facts { gap: 6px 18px; font-size: 12.5px; }
   }
+  @media (max-width: 520px) {
+    header.site .ver { display: none; }
+  }
   @media (max-width: 640px) {
     .feat-grid { grid-template-columns: 1fr; }
-    .feat.wide { grid-column: span 1; }
+    .feat.wide, .feat.full { grid-column: span 1; }
     .stats .wrap { grid-template-columns: 1fr 1fr; }
     .stat { padding-left: 16px; }
     .stat:nth-child(odd) { border-left: none; padding-left: 0; }
     .term pre { font-size: 14px; padding: 16px 16px; }
-    .mock .row .st span.t { display: none; }  /* 窄屏只留对勾，不放时间 */
+    .mock .row .st span.t { display: none; }
     .btn { width: 100%; justify-content: center; }
     .cta-row .btn { flex: 1 1 auto; }
     footer.site nav { margin-left: 0; }
@@ -398,13 +411,24 @@
       AI 积分签到面板
     </div>
     <nav>
-      <a href="#features">功能</a>
-      <a href="#platforms">平台支持</a>
-      <a href="#quickstart">快速开始</a>
-      <a href="#faq">常见问题</a>
-      <a href="./docs.html">文档</a>
+      <a href="#features" data-i18n="nav.f">功能</a>
+      <a href="#platforms" data-i18n="nav.p">平台支持</a>
+      <a href="#quickstart" data-i18n="nav.q">快速开始</a>
+      <a href="#faq" data-i18n="nav.faq">常见问题</a>
+      <a href="./docs.html" data-i18n="nav.docs">文档</a>
     </nav>
-    <a class="gh-btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener" aria-label="GitHub 仓库">
+    <div class="langs" role="group" data-i18n-attr="aria-label:langs.aria">
+      <button class="lang on" data-lang="zh" type="button" aria-label="切换到中文">
+        <svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#de2910"/><polygon fill="#ffde00" points="4.6,1.6 5.3,3.3 7.1,3.4 5.7,4.5 6.1,6.3 4.6,5.3 3.1,6.3 3.6,4.5 2.1,3.4 4,3.3"/><circle cx="7.6" cy="1.8" r=".6" fill="#ffde00"/><circle cx="8.6" cy="3.2" r=".6" fill="#ffde00"/><circle cx="8.6" cy="5" r=".6" fill="#ffde00"/></svg>
+      </button>
+      <button class="lang" data-lang="en" type="button" aria-label="Switch to English">
+        <svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><path d="M0 0h20v2H0zM0 4h20v2H0zM0 8h20v2H0zM0 12h20v2H0z" fill="#b22234"/><rect width="8" height="7" fill="#3c3b6e"/><circle cx="1.6" cy="1.4" r=".6" fill="#fff"/><circle cx="4" cy="2.4" r=".6" fill="#fff"/><circle cx="6.4" cy="1.4" r=".6" fill="#fff"/><circle cx="2.8" cy="3.6" r=".6" fill="#fff"/><circle cx="5.2" cy="3.6" r=".6" fill="#fff"/></svg>
+      </button>
+      <button class="lang" data-lang="ja" type="button" aria-label="日本語に切り替え">
+        <svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><circle cx="10" cy="7" r="3.4" fill="#bc002d"/></svg>
+      </button>
+    </div>
+    <a class="gh-btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener" data-i18n-attr="aria-label:aria.gh">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
     </a>
     <span class="ver">v1.0.0</span>
@@ -416,34 +440,31 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <div class="eyebrow rv">本地优先 · 开源 · 纯 Python 标准库零依赖</div>
-      <h1 class="rv d1" style="margin-top:16px">三个 AI 平台的<br>积分签到，<br>一个页面<span class="green">全部签完</span></h1>
-      <p class="sub rv d2">
-        WorkBuddy / TRAE / Qoder 的一键与定时签到，逐包积分明细、到期预警与全自动自愈。
-        服务跑在你自己的电脑上，<b>凭据不出门</b>——面板读取的只有你本机的登录态。
-      </p>
+      <div class="eyebrow rv" data-i18n="hero.eyebrow">本地优先 · 开源 · 纯 Python 标准库零依赖</div>
+      <h1 class="rv d1" style="margin-top:16px" data-i18n="hero.h1">三个 AI 平台的<br>积分签到，<br>一个页面<span class="green">全部签完</span></h1>
+      <p class="sub rv d2" data-i18n="hero.sub">WorkBuddy / TRAE / Qoder 的一键与定时签到，逐包积分明细、到期预警与全自动自愈。服务跑在你自己的电脑上，<b>凭据不出门</b>——面板读取的只有你本机的登录态。</p>
       <div class="cta-row rv d3">
         <a class="btn primary" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          在 GitHub 克隆
+          <span data-i18n="btn.gh">在 GitHub 克隆</span>
         </a>
-        <a class="btn" href="https://gitee.com/huanghuan520/one-click-sign-in-for-ai-agent" target="_blank" rel="noopener">Gitee 镜像</a>
-        <a class="btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent/releases/tag/v1.0.0" target="_blank" rel="noopener">下载 v1.0.0</a>
+        <a class="btn" href="https://gitee.com/huanghuan520/one-click-sign-in-for-ai-agent" target="_blank" rel="noopener"><span data-i18n="btn.gitee">Gitee 镜像</span></a>
+        <a class="btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent/releases/tag/v1.0.0" target="_blank" rel="noopener"><span data-i18n="btn.release">下载 v1.0.0</span></a>
       </div>
       <div class="facts rv d3">
-        <span>每天 09:30 定时静默签到</span>
-        <span>macOS + Windows 双端</span>
-        <span>失败才弹通知</span>
+        <span data-i18n="facts.1">每天 09:30 定时静默签到</span>
+        <span data-i18n="facts.2">macOS + Windows 双端</span>
+        <span data-i18n="facts.3">失败才弹通知</span>
       </div>
     </div>
 
     <div class="mock-zone rv d2">
       <div class="mock-glow" aria-hidden="true"></div>
-      <div class="mock" id="mockpanel" role="img" aria-label="签到面板示意：WorkBuddy、TRAE、Qoder 三个平台依次显示已签到">
+      <div class="mock" id="mockpanel" role="img" data-i18n-attr="aria-label:aria.mock">
         <div class="bar">
           <i></i><i></i><i></i>
           <span class="url">签到面板 · 127.0.0.1:8787</span>
-          <span class="live">实时</span>
+          <span class="live">LIVE</span>
         </div>
         <div class="body">
           <div class="row">
@@ -451,7 +472,7 @@
             <span class="nm">WorkBuddy</span>
             <span class="st">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ck" d="M4 12.5l5 5L20 6.5"/></svg>
-              <span class="t">已签到 09:30</span>
+              <span class="t">09:30</span>
             </span>
           </div>
           <div class="row">
@@ -459,7 +480,7 @@
             <span class="nm">TRAE</span>
             <span class="st">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ck" d="M4 12.5l5 5L20 6.5"/></svg>
-              <span class="t">已签到 09:30</span>
+              <span class="t">09:30</span>
             </span>
           </div>
           <div class="row">
@@ -467,12 +488,12 @@
             <span class="nm">Qoder</span>
             <span class="st">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ck" d="M4 12.5l5 5L20 6.5"/></svg>
-              <span class="t">已签到 09:30</span>
+              <span class="t">09:30</span>
             </span>
           </div>
           <div class="sum">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-            今日三平台全部完成 · 连签 24 天
+            <span data-i18n="mock.sum">今日三平台全部完成 · 连签 24 天</span>
           </div>
         </div>
       </div>
@@ -483,10 +504,10 @@
 <!-- data-od-id: stats -->
 <section class="stats tight">
   <div class="wrap">
-    <div class="stat rv"><div class="n">3</div><div class="l">平台，一个页面管完</div></div>
-    <div class="stat rv d1"><div class="n">0<small>pip 依赖</small></div><div class="l">纯 Python 标准库，clone 即跑</div></div>
-    <div class="stat rv d2"><div class="n">18<small>项自检</small></div><div class="l">--selftest 一键回归，改动不怕坏</div></div>
-    <div class="stat rv d3"><div class="n">0.02<small>s</small></div><div class="l">缓存命中响应（完整采集 1.77s）</div></div>
+    <div class="stat rv"><div class="n">3</div><div class="l" data-i18n="s1.l">平台，一个页面管完</div></div>
+    <div class="stat rv d1"><div class="n">0<small data-i18n="s2.small">pip 依赖</small></div><div class="l" data-i18n="s2.l">纯 Python 标准库，clone 即跑</div></div>
+    <div class="stat rv d2"><div class="n">18<small data-i18n="s3.small">项自检</small></div><div class="l" data-i18n="s3.l">--selftest 一键回归，改动不怕坏</div></div>
+    <div class="stat rv d3"><div class="n">0.02<small>s</small></div><div class="l" data-i18n="s4.l">缓存命中响应（完整采集 1.77s）</div></div>
   </div>
 </section>
 
@@ -494,9 +515,9 @@
 <section id="features">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="eyebrow">01 — 它做什么</div>
-      <h2>把「怕积分过期没发现」这件事，交给机器</h2>
-      <p>功能围绕一个真实痛点长出来：三家的签到规则不同、积分包多、到期时间散落在各自官网里。面板把它们收敛到一页。</p>
+      <div class="eyebrow" data-i18n="f.eyebrow">01 — 它做什么</div>
+      <h2 data-i18n="f.h2">把「怕积分过期没发现」这件事，交给机器</h2>
+      <p data-i18n="f.p">功能围绕一个真实痛点长出来：三家的签到规则不同、积分包多、到期时间散落在各自官网里。面板把它们收敛到一页。</p>
     </div>
     <div class="feat-grid">
       <div class="feat wide rv">
@@ -504,12 +525,12 @@
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
           01
         </div>
-        <h3>逐包明细与到期预警</h3>
-        <p>列出<b>全部资源包</b>的「已用 / 总量」与到期时间，精确到秒；标色规则与面板完全一致，⚡ 指出下一个会被消耗的包。</p>
+        <h3 data-i18n="c1.t">逐包明细与到期预警</h3>
+        <p data-i18n="c1.p">列出<b>全部资源包</b>的「已用 / 总量」与到期时间，精确到秒；标色规则与面板完全一致，⚡ 指出下一个会被消耗的包。</p>
         <div class="demo" aria-hidden="true">
           <div class="bar-row"><span class="nm">体验包</span><span class="track"><i style="width:42%;background:var(--red)"></i></span><span class="ex crit">剩 2 天</span></div>
           <div class="bar-row"><span class="nm">签到奖励</span><span class="track"><i style="width:12%;background:var(--amber)"></i></span><span class="ex">剩 6 天</span></div>
-          <div class="cap">≤3 天标红 · ≤7 天标橙（条形数据为示意）</div>
+          <div class="cap" data-i18n="c1.cap">≤3 天标红 · ≤7 天标橙（条形数据为示意）</div>
         </div>
       </div>
       <div class="feat rv d1">
@@ -517,11 +538,11 @@
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg></span>
           02
         </div>
-        <h3>一键 + 定时签到</h3>
-        <p>页面上点一下；打开面板时自动补签漏掉的；每天 09:30 在后台静默完成，连网页都不用开。</p>
+        <h3 data-i18n="c2.t">一键 + 定时签到</h3>
+        <p data-i18n="c2.p">页面上点一下；打开面板时自动补签漏掉的；每天 09:30 在后台静默完成，连网页都不用开。</p>
         <div class="demo" aria-hidden="true">
-          <div class="row"><span class="pill">每天 09:30</span><span>launchd / schtasks</span></div>
-          <div class="row"><span class="dot" style="background:var(--blue)"></span><span class="dot" style="background:var(--red)"></span><span class="dot" style="background:var(--purple)"></span><span class="ok">三平台自动完成</span></div>
+          <div class="row"><span class="pill">09:30</span><span>launchd / schtasks</span></div>
+          <div class="row"><span class="dot" style="background:var(--blue)"></span><span class="dot" style="background:var(--red)"></span><span class="dot" style="background:var(--purple)"></span><span class="ok" data-i18n="c2.ok">三平台自动完成</span></div>
         </div>
       </div>
       <div class="feat rv">
@@ -529,12 +550,12 @@
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
           03
         </div>
-        <h3>全自动自愈</h3>
-        <p>TRAE 会话过期自动抓新；Qoder 网页会话剩 3 天提前提醒续期；WorkBuddy 没开客户端，签到时自动拉起再签。</p>
+        <h3 data-i18n="c3.t">全自动自愈</h3>
+        <p data-i18n="c3.p">TRAE 会话过期自动抓新；Qoder 网页会话剩 3 天提前提醒续期；WorkBuddy 没开客户端，签到时自动拉起再签。</p>
         <div class="demo" aria-hidden="true">
-          <div class="row"><span class="old">X-Cloudide-Session · 已过期</span></div>
-          <div class="row arrow">↓ 多库扫描 · 自动抓取</div>
-          <div class="row"><span class="new">新会话已写入 · JWT 换取成功</span></div>
+          <div class="row"><span class="old" data-i18n="c3.old">X-Cloudide-Session · 已过期</span></div>
+          <div class="row arrow" data-i18n="c3.mid">↓ 多库扫描 · 自动抓取</div>
+          <div class="row"><span class="new" data-i18n="c3.new">新会话已写入 · JWT 换取成功</span></div>
         </div>
       </div>
       <div class="feat rv d1">
@@ -542,12 +563,12 @@
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
           04
         </div>
-        <h3>失败才吵你</h3>
-        <p>定时签到失败弹一条系统通知，成功保持沉默。无感的另一面是：坏了必须有人喊你。</p>
+        <h3 data-i18n="c4.t">失败才吵你</h3>
+        <p data-i18n="c4.p">定时签到失败弹一条系统通知，成功保持沉默。无感的另一面是：坏了必须有人喊你。</p>
         <div class="demo" aria-hidden="true">
           <div class="toast">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-            <div><b>AI 签到面板</b><span>TRAE 签到失败：会话已过期，点卡片重新登录</span></div>
+            <div><b>AI 签到面板</b><span data-i18n="c4.toast">TRAE 签到失败：会话已过期，点卡片重新登录</span></div>
           </div>
         </div>
       </div>
@@ -556,15 +577,15 @@
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/></svg></span>
           05
         </div>
-        <h3>为「常驻本机」做的降耗</h3>
-        <p>Cookie 扫描、状态、令牌多级缓存，后台标签页停止刷新——面板常驻也不占资源。</p>
+        <h3 data-i18n="c5.t">为「常驻本机」做的降耗</h3>
+        <p data-i18n="c5.p">Cookie 扫描、状态、令牌多级缓存，后台标签页停止刷新——面板常驻也不占资源。</p>
         <div class="demo" aria-hidden="true">
           <div class="perf">
             <span class="big">1.77s</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
             <span class="big g">0.02s</span>
           </div>
-          <div class="cap">完整采集 → 缓存命中（本机实测）</div>
+          <div class="cap" data-i18n="c5.cap">完整采集 → 缓存命中（本机实测）</div>
         </div>
       </div>
       <div class="feat full rv">
@@ -572,20 +593,20 @@
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></span>
           06
         </div>
-        <h3>链路体检：出错时不用猜</h3>
-        <p>点一下「体检」，九项检查分段告诉你断在哪一环——是客户端没开、会话过期，还是平台改了接口。</p>
+        <h3 data-i18n="c6.t">链路体检：出错时不用猜</h3>
+        <p data-i18n="c6.p">点一下「体检」，九项检查分段告诉你断在哪一环——是客户端没开、会话过期，还是平台改了接口。</p>
         <div class="demo" aria-hidden="true">
           <div class="chips">
-            <span class="chip"><i>✓</i>WB-1 IPC 入口</span>
-            <span class="chip"><i>✓</i>WB-2 本地服务</span>
-            <span class="chip"><i>✓</i>WB-3 认证转发</span>
-            <span class="chip"><i>✓</i>TRAE-1 Cookie</span>
-            <span class="chip"><i>✓</i>TRAE-2 JWT</span>
-            <span class="chip"><i>✓</i>QODER-1 PAT</span>
-            <span class="chip"><i>✓</i>QODER-2 token</span>
-            <span class="chip"><i>✓</i>QODER-3 会话</span>
-            <span class="chip"><i>✓</i>QODER-4 明细</span>
-            <span class="pass">9/9 通过</span>
+            <span class="chip"><i>✓</i>WB-1</span>
+            <span class="chip"><i>✓</i>WB-2</span>
+            <span class="chip"><i>✓</i>WB-3</span>
+            <span class="chip"><i>✓</i>TRAE-1</span>
+            <span class="chip"><i>✓</i>TRAE-2</span>
+            <span class="chip"><i>✓</i>QODER-1</span>
+            <span class="chip"><i>✓</i>QODER-2</span>
+            <span class="chip"><i>✓</i>QODER-3</span>
+            <span class="chip"><i>✓</i>QODER-4</span>
+            <span class="pass" data-i18n="c6.pass">9/9 通过</span>
           </div>
         </div>
       </div>
@@ -597,27 +618,27 @@
 <section id="platforms">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="eyebrow">02 — 平台支持</div>
-      <h2>同一份代码，macOS 与 Windows 各按各的规矩来</h2>
-      <p>项目不绑死一台机器：路径候选、本地 IPC、系统通知都按运行平台自动选择，自检套件十八项把关。</p>
+      <div class="eyebrow" data-i18n="p.eyebrow">02 — 平台支持</div>
+      <h2 data-i18n="p.h2">同一份代码，macOS 与 Windows 各按各的规矩来</h2>
+      <p data-i18n="p.p">项目不绑死一台机器：路径候选、本地 IPC、系统通知都按运行平台自动选择，自检套件十八项把关。</p>
     </div>
     <div class="plat rv">
       <div class="plat-row">
         <div class="plat-name"><i style="background:var(--blue)"></i>WorkBuddy</div>
-        <div class="plat-desc">读本机客户端登录态，经其<b>本地 IPC 通道</b>代发认证请求；客户端没开时，签到动作会自动拉起它。零配置。</div>
-        <div class="plat-tag">macOS / Windows · 零配置</div>
+        <div class="plat-desc" data-i18n="p1.d">读本机客户端登录态，经其<b>本地 IPC 通道</b>代发认证请求；客户端没开时，签到动作会自动拉起它。零配置。</div>
+        <div class="plat-tag" data-i18n="p1.tag">macOS / Windows · 零配置</div>
       </div>
       <div class="plat-row">
         <div class="plat-name"><i style="background:var(--red)"></i>TRAE</div>
-        <div class="plat-desc">会话约 14 天过期，失效时从 ZCode 浏览器的 Cookie 库<b>自动抓新会话</b>，支持多库扫描自愈。</div>
-        <div class="plat-tag">macOS / Windows · 无感自愈</div>
+        <div class="plat-desc" data-i18n="p2.d">会话约 14 天过期，失效时从 ZCode 浏览器的 Cookie 库<b>自动抓新会话</b>，支持多库扫描自愈。</div>
+        <div class="plat-tag" data-i18n="p2.tag">macOS / Windows · 无感自愈</div>
       </div>
       <div class="plat-row">
         <div class="plat-name"><i style="background:var(--purple)"></i>Qoder</div>
-        <div class="plat-desc">PAT 录一次管一年；逐包到期明细走网页会话（约 7 天），到期前 3 天卡片提醒一键续期。签到与总额度不受会话影响。</div>
-        <div class="plat-tag">macOS / Windows · 一年一录</div>
+        <div class="plat-desc" data-i18n="p3.d">PAT 录一次管一年；逐包到期明细走网页会话（约 7 天），到期前 3 天卡片提醒一键续期。签到与总额度不受会话影响。</div>
+        <div class="plat-tag" data-i18n="p3.tag">macOS / Windows · 一年一录</div>
       </div>
-      <div class="plat-note">官方签到活动轮空的日子，徽章如实显示「无活动」而不是报错——面板只说真话。</div>
+      <div class="plat-note" data-i18n="p.note">官方签到活动轮空的日子，徽章如实显示「无活动」而不是报错——面板只说真话。</div>
     </div>
   </div>
 </section>
@@ -626,35 +647,35 @@
 <section id="quickstart">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="eyebrow">03 — 快速开始</div>
-      <h2>三条命令，两分钟</h2>
-      <p>不需要 pip install 任何东西——标准库写完的，clone 下来就能跑。</p>
+      <div class="eyebrow" data-i18n="q.eyebrow">03 — 快速开始</div>
+      <h2 data-i18n="q.h2">三条命令，两分钟</h2>
+      <p data-i18n="q.p">不需要 pip install 任何东西——标准库写完的，clone 下来就能跑。</p>
     </div>
     <div class="qs">
       <div class="term rv">
-        <div class="bar"><i></i><i></i><i></i><span>terminal — zsh</span></div>
-        <pre><span class="c"># 克隆并自检（18 项回归）</span>
+        <div class="bar"><i></i><i></i><i></i><span>terminal</span></div>
+        <pre><span class="c" data-i18n="q.c1"># 克隆并自检（18 项回归）</span>
 <span class="p">$</span> git clone https://github.com/JUI456/One-click-sign-in-for-AI-agent.git
 <span class="p">$</span> cd One-click-sign-in-for-AI-agent
 <span class="p">$</span> python3 server.py --selftest
 
-<span class="c"># 启动面板（默认仅本机可访问）</span>
+<span class="c" data-i18n="q.c2"># 启动面板（默认仅本机可访问）</span>
 <span class="p">$</span> python3 server.py
 <span class="c"># → http://127.0.0.1:8787</span></pre>
       </div>
       <div class="steps rv d1">
         <div class="step">
-          <b>首次打开，跟着卡片走</b>
-          <span>WorkBuddy 保持客户端登录即可；TRAE 失效时点「重新登录」自动抓取；Qoder 录一次 PAT 管一年。</span>
+          <b data-i18n="st1.b">首次打开，跟着卡片走</b>
+          <span data-i18n="st1.s">WorkBuddy 保持客户端登录即可；TRAE 失效时点「重新登录」自动抓取；Qoder 录一次 PAT 管一年。</span>
         </div>
         <div class="step">
-          <b>想每天自动签</b>
-          <span>把项目里的 launchd 模板放进 ~/Library/LaunchAgents（Windows 用 schtasks，README 有现成命令）。</span>
-          <div class="k">Windows 用户：双击 <kbd>open-panel.bat</kbd> 同样一键启动</div>
+          <b data-i18n="st2.b">想每天自动签</b>
+          <span data-i18n="st2.s">把项目里的 launchd 模板放进 ~/Library/LaunchAgents（Windows 用 schtasks，README 有现成命令）。</span>
+          <div class="k" data-i18n="st2.k">Windows 用户：双击 <kbd>open-panel.bat</kbd> 同样一键启动</div>
         </div>
         <div class="step">
-          <b>想在手机上看</b>
-          <span>启动时加 <kbd>--lan</kbd>，同一 WiFi 下用 Mac 的局域网 IP 打开，功能与电脑端一致。</span>
+          <b data-i18n="st3.b">想在手机上看</b>
+          <span data-i18n="st3.s">启动时加 <kbd>--lan</kbd>，同一 WiFi 下用 Mac 的局域网 IP 打开，功能与电脑端一致。</span>
         </div>
       </div>
     </div>
@@ -665,29 +686,29 @@
 <section id="faq">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="eyebrow">04 — 常见问题</div>
-      <h2>把丑话说在前面</h2>
+      <div class="eyebrow" data-i18n="faq.eyebrow">04 — 常见问题</div>
+      <h2 data-i18n="faq.h2">把丑话说在前面</h2>
     </div>
     <div class="faq rv">
       <details open>
-        <summary>我的账号密码会上传到哪里？</summary>
-        <div class="ans">不上传到任何地方。凭据保存在你本机的 <b>config.json</b>（权限 600，已被 .gitignore 排除，永远不会进仓库）；WorkBuddy 走你本机客户端的本地通道，TRAE 读你本机浏览器的 Cookie。服务只与三平台的官方 API 通信。</div>
+        <summary data-i18n="q1">我的账号密码会上传到哪里？</summary>
+        <div class="ans" data-i18n="a1">不上传到任何地方。凭据保存在你本机的 <b>config.json</b>（权限 600，已被 .gitignore 排除，永远不会进仓库）；WorkBuddy 走你本机客户端的本地通道，TRAE 读你本机浏览器的 Cookie。服务只与三平台的官方 API 通信。</div>
       </details>
       <details>
-        <summary>它怎么拿到我的登录态的？安全吗？</summary>
-        <div class="ans">通过读取本机已有的登录凭据（客户端凭据文件、浏览器 Cookie、你主动录入的 PAT）并代你调用平台官方接口。所有请求都从<b>你自己的电脑</b>发出，面板服务器（就是你的电脑）不与任何第三方通信。</div>
+        <summary data-i18n="q2">它怎么拿到我的登录态的？安全吗？</summary>
+        <div class="ans" data-i18n="a2">通过读取本机已有的登录凭据（客户端凭据文件、浏览器 Cookie、你主动录入的 PAT）并代你调用平台官方接口。所有请求都从<b>你自己的电脑</b>发出，面板服务器（就是你的电脑）不与任何第三方通信。</div>
       </details>
       <details>
-        <summary>平台改了接口怎么办？会被风控吗？</summary>
-        <div class="ans">接口是逆向所得，非官方授权，理论上存在账号被限制的风险，也确实发生过一次上游升级导致读不到凭据（面板已适配）。项目内置「体检」分段定位故障、「自愈」自动恢复大部分场景，恢复不了的卡片会明确告诉你去哪操作。请自行评估并低调使用。</div>
+        <summary data-i18n="q3">平台改了接口怎么办？会被风控吗？</summary>
+        <div class="ans" data-i18n="a3">接口是逆向所得，非官方授权，理论上存在账号被限制的风险，也确实发生过一次上游升级导致读不到凭据（面板已适配）。项目内置「体检」分段定位故障、「自愈」自动恢复大部分场景，恢复不了的卡片会明确告诉你去哪操作。请自行评估并低调使用。</div>
       </details>
       <details>
-        <summary>要花钱吗？Mac 关机会怎样？</summary>
-        <div class="ans">项目本身 <b>¥0</b>：纯标准库、免费开源。服务跑在你的电脑上，Mac 关机时定时签到不会执行（开机后 launchd 会补跑错过的日历任务）；想 7×24 在线可以部署到免费云上跑 Qoder 部分，README 有说明。</div>
+        <summary data-i18n="q4">要花钱吗？Mac 关机会怎样？</summary>
+        <div class="ans" data-i18n="a4">项目本身 <b>¥0</b>：纯标准库、免费开源。服务跑在你的电脑上，Mac 关机时定时签到不会执行（开机后 launchd 会补跑错过的日历任务）；想 7×24 在线可以部署到免费云上跑 Qoder 部分，README 有说明。</div>
       </details>
       <details>
-        <summary>Windows 真的能用吗？</summary>
-        <div class="ans">v1.1 起支持：同一份代码按平台自动选择配置（路径候选、命名管道 IPC、PowerShell 气泡通知），附 <b>open-panel.bat</b> 一键启动。Windows 分支经 18 项自检的形状校验，但未经真机全量验证——遇到问题欢迎提 issue。</div>
+        <summary data-i18n="q5">Windows 真的能用吗？</summary>
+        <div class="ans" data-i18n="a5">v1.1 起支持：同一份代码按平台自动选择配置（路径候选、命名管道 IPC、PowerShell 气泡通知），附 <b>open-panel.bat</b> 一键启动。Windows 分支经 18 项自检的形状校验，但未经真机全量验证——遇到问题欢迎提 issue。</div>
       </details>
     </div>
   </div>
@@ -696,11 +717,11 @@
 <!-- data-od-id: cta -->
 <section class="cta-band">
   <div class="wrap">
-    <h2 class="rv">把签到交给定时任务，<br>把积分交还给眼睛。</h2>
-    <p class="rv d1">克隆、自检、启动——三条命令之后，这件事就再也不用你想了。</p>
+    <h2 class="rv" data-i18n="cta.h2">把签到交给定时任务，<br>把积分交还给眼睛。</h2>
+    <p class="rv d1" data-i18n="cta.p">克隆、自检、启动——三条命令之后，这件事就再也不用你想了。</p>
     <div class="cta-row rv d2">
-      <a class="btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener">GitHub 仓库</a>
-      <a class="btn ghost" href="https://gitee.com/huanghuan520/one-click-sign-in-for-ai-agent" target="_blank" rel="noopener">Gitee 镜像</a>
+      <a class="btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener"><span data-i18n="cta.gh">GitHub 仓库</span></a>
+      <a class="btn ghost" href="https://gitee.com/huanghuan520/one-click-sign-in-for-ai-agent" target="_blank" rel="noopener"><span data-i18n="cta.gitee">Gitee 镜像</span></a>
     </div>
   </div>
 </section>
@@ -714,37 +735,179 @@
       <a href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener">GitHub</a>
       <a href="https://gitee.com/huanghuan520/one-click-sign-in-for-ai-agent" target="_blank" rel="noopener">Gitee</a>
       <a href="https://github.com/JUI456/One-click-sign-in-for-AI-agent/releases" target="_blank" rel="noopener">Releases</a>
-      <a href="./docs.html">文档</a>
+      <a href="./docs.html" data-i18n="nav.docs">文档</a>
     </nav>
   </div>
-  <div class="wrap"><p class="risk">本项目为个人自用的开源工具，与 WorkBuddy / TRAE / Qoder 官方无任何关联；接口逆向自客户端，仅供学习交流，请遵守各平台服务条款并自行承担使用风险。</p></div>
+  <div class="wrap"><p class="risk" data-i18n="foot.risk">本项目为个人自用的开源工具，与 WorkBuddy / TRAE / Qoder 官方无任何关联；接口逆向自客户端，仅供学习交流，请遵守各平台服务条款并自行承担使用风险。</p></div>
 </footer>
 
 <script>
-// 滚动渐显：进入视口后加 .in；无 JS / 减少动效时 CSS 已保证内容直接可见
 document.documentElement.classList.add('js');
-var _rv = document.querySelectorAll('.rv');
-if ('IntersectionObserver' in window) {
+/* ===== i18n：zh 为源语言（即 HTML 内文本），en/ja 为覆盖字典 ===== */
+var I18N = {
+  en: {
+    "title": "AI Check-in Panel — WorkBuddy / TRAE / Qoder, one page",
+    "desc": "Open-source local check-in panel: one-click & scheduled check-ins for WorkBuddy / TRAE / Qoder, per-package credit details with expiry alerts, full self-healing. Pure Python stdlib — credentials never leave your machine.",
+    "nav.f": "Features", "nav.p": "Platforms", "nav.q": "Quick start", "nav.faq": "FAQ", "nav.docs": "Docs",
+    "hero.eyebrow": "Local-first · Open source · Zero pip dependencies",
+    "hero.h1": "Check-ins for three AI platforms,<br>done on <span class=\"green\">one page</span>",
+    "hero.sub": "One-click and scheduled check-ins for WorkBuddy / TRAE / Qoder, with per-package details, expiry alerts and full self-healing. The service runs on your own computer — <b>credentials never leave it</b>; the panel reads nothing but your local login state.",
+    "btn.gh": "Clone on GitHub", "btn.gitee": "Gitee mirror", "btn.release": "Get v1.0.0",
+    "facts.1": "Silent daily check-in at 09:30", "facts.2": "macOS + Windows", "facts.3": "Speaks up only on failure",
+    "mock.sum": "All three platforms done today · 24-day streak",
+    "s1.l": "platforms on one page", "s2.small": "pip deps", "s2.l": "pure stdlib — clone and run",
+    "s3.small": "self-checks", "s3.l": "--selftest guards every change", "s4.l": "cache hit (full scan 1.77s)",
+    "f.eyebrow": "01 — What it does", "f.h2": "Never miss an expiring credit again",
+    "f.p": "The features grew from one real pain: three different rules, dozens of credit packs, expiry dates scattered across three admin sites. This page collects them all.",
+    "c1.t": "Per-package details & expiry alerts",
+    "c1.p": "Every credit pack's <b>used / total</b> and expiry down to the second; color rules match the panel — ⚡ marks the pack consumed next.",
+    "c1.cap": "≤3 days red · ≤7 days amber (bars are illustrative)",
+    "c2.t": "One-click + scheduled", "c2.p": "One click on the page; missed days are auto-caught-up on open; a silent 09:30 job finishes the rest — no browser needed.", "c2.ok": "all three done automatically",
+    "c3.t": "Fully self-healing", "c3.p": "Expired TRAE sessions re-fetch themselves; Qoder web session warns 3 days ahead; WorkBuddy client auto-launches on check-in.",
+    "c3.old": "X-Cloudide-Session · expired", "c3.mid": "↓ multi-store scan · auto-fetch", "c3.new": "New session saved · JWT exchange OK",
+    "c4.t": "It only nags on failure", "c4.p": "A failed scheduled check-in raises one system notification; success stays silent. Hands-free also means somebody must shout when it breaks.",
+    "c4.toast": "TRAE check-in failed: session expired — hit re-login on the card",
+    "c5.t": "Built for living on your Mac", "c5.p": "Multi-level caches for cookie scans, status and tokens; background tabs stop refreshing — resident without the cost.", "c5.cap": "full scan → cache hit (measured locally)",
+    "c6.t": "Doctor: no guessing at failures", "c6.p": "One click runs nine segmented checks and tells you which link broke — client not running, session expired, or an upstream API change.", "c6.pass": "9/9 passed",
+    "p.eyebrow": "02 — Platform support", "p.h2": "One codebase — macOS and Windows, each its own rules",
+    "p.p": "Nothing is welded to one machine: path candidates, local IPC and notifications adapt to the running OS, guarded by an 18-item self-test.",
+    "p1.d": "Reads your local client login state and forwards authenticated calls through its <b>local IPC channel</b>; if the client isn't running, a check-in auto-launches it. Zero config.", "p1.tag": "macOS / Windows · zero config",
+    "p2.d": "Sessions last ~14 days; when one expires the panel <b>re-fetches a fresh session</b> from the ZCode browser cookie store, scanning every store.", "p2.tag": "macOS / Windows · self-healing",
+    "p3.d": "A PAT lasts a year; per-package expiry rides a web session (~7 days) with a 3-day heads-up and one-click renewal. Check-ins and totals are unaffected.", "p3.tag": "macOS / Windows · once a year",
+    "p.note": "On days when the official campaign is absent, the badge honestly says \"No campaign\" instead of erroring — the panel only tells the truth.",
+    "q.eyebrow": "03 — Quick start", "q.h2": "Three commands, two minutes", "q.p": "Nothing to pip install — it's written against the stdlib; clone and run.",
+    "q.c1": "# Clone & self-check (18 regressions)", "q.c2": "# Start the panel (local only)",
+    "st1.b": "First open, follow the cards", "st1.s": "Keep the WorkBuddy client signed in; when TRAE expires hit Re-login to auto-fetch; enter a Qoder PAT once a year.",
+    "st2.b": "Want daily automation", "st2.s": "Drop the launchd templates into ~/Library/LaunchAgents (Windows: schtasks — ready-made in the README).", "st2.k": "Windows users: double-click <kbd>open-panel.bat</kbd>",
+    "st3.b": "View it on your phone", "st3.s": "Start with <kbd>--lan</kbd> and open your Mac's LAN IP on the same WiFi — identical features.",
+    "faq.eyebrow": "04 — FAQ", "faq.h2": "The fine print, first",
+    "q1": "Where do my credentials go?",
+    "a1": "Nowhere. They live in local <b>config.json</b> (chmod 600, git-ignored, never committed); WorkBuddy rides your local client channel, TRAE reads your local browser cookies. The service talks only to the three platforms' official APIs.",
+    "q2": "How does it get my login state — is that safe?",
+    "a2": "It reads credentials that already exist on your machine (client file, browser cookies, a PAT you entered) and calls the platforms' official APIs on your behalf. Every request leaves from <b>your own computer</b> — the panel's server (your Mac) contacts no third party.",
+    "q3": "What if a platform changes its API? Risk of bans?",
+    "a3": "The endpoints are reverse-engineered, not officially licensed — account-level risk exists in theory, and one upstream upgrade did break credential reading once (now adapted). The built-in Doctor localizes failures, self-healing recovers most of them, and anything unrecoverable says exactly where to act. Use judiciously.",
+    "q4": "Does it cost money? What if my Mac sleeps?",
+    "a4": "The project is <b>¥0</b>: pure stdlib, free and open source. When the Mac is off the 09:30 job doesn't run (launchd catches up missed calendar jobs at wake); for 24/7 you can host the Qoder part on a free cloud — see the README.",
+    "q5": "Does Windows really work?",
+    "a5": "Supported since v1.1: one codebase adapts paths, named-pipe IPC and PowerShell toasts, with an <b>open-panel.bat</b> launcher. Windows branches pass 18 shape-checked self-tests but haven't been verified on real hardware — file an issue if anything misbehaves.",
+    "cta.h2": "Hand the check-ins to cron.<br>Get your credits back in sight.",
+    "cta.p": "Clone, self-check, launch — three commands and you can stop thinking about it.",
+    "cta.gh": "GitHub repository", "cta.gitee": "Gitee mirror",
+    "foot.risk": "An open-source tool for personal use, unaffiliated with WorkBuddy / TRAE / Qoder; endpoints are reverse-engineered from clients for study only — follow each platform's terms and use at your own risk.",
+    "aria.gh": "GitHub repository", "aria.mock": "Panel preview: WorkBuddy, TRAE and Qoder each marked as signed", "langs.aria": "Language"
+  },
+  ja: {
+    "title": "AIポイントチェックインパネル — WorkBuddy / TRAE / Qoder を1ページで",
+    "desc": "ローカル完結のオープンソースチェックインパネル：WorkBuddy / TRAE / Qoder をワンクリック＆定時実行、パッケージ別ポイント明細と期限警告、完全セルフヒーリング。純正 Python 標準ライブラリ——認証情報は端末の外に出ません。",
+    "nav.f": "機能", "nav.p": "対応プラットフォーム", "nav.q": "クイックスタート", "nav.faq": "FAQ", "nav.docs": "ドキュメント",
+    "hero.eyebrow": "ローカルファースト · オープンソース · pip依存ゼロ",
+    "hero.h1": "3つのAIプラットフォームの<br>チェックインを<br><span class=\"green\">ワンページで</span>",
+    "hero.sub": "WorkBuddy / TRAE / Qoder のワンクリック＆定時チェックイン、パッケージ別のポイント明細、期限警告、完全なセルフヒーリング。サービスはあなたのPC上で動き、<b>認証情報は外に出ません</b>——パネルが読むのはローカルのログイン状態だけです。",
+    "btn.gh": "GitHub でクローン", "btn.gitee": "Gitee ミラー", "btn.release": "v1.0.0 を入手",
+    "facts.1": "毎日 09:30 に静かに自動チェックイン", "facts.2": "macOS + Windows", "facts.3": "失敗時だけ通知",
+    "mock.sum": "本日 3プラットフォーム完了 · 24日連続",
+    "s1.l": "プラットフォームを1ページで", "s2.small": "pip依存", "s2.l": "標準ライブラリのみ——クローンして即実行",
+    "s3.small": "セルフテスト", "s3.l": "--selftest があらゆる変更を守る", "s4.l": "キャッシュヒット（全取得 1.77s）",
+    "f.eyebrow": "01 — できること", "f.h2": "「期限切れに気づかない」を、機械に任せる",
+    "f.p": "3社でルートも違えばパッケージ数も違い、期限は各公式サイトに散らばる——その痛みから生まれたのが、全部を1ページに集約するこのパネルです。",
+    "c1.t": "パッケージ別明細と期限警告",
+    "c1.p": "すべてのポイントパッケージの<b>使用量 / 総量</b>と期限を秒単位で表示。色のルールはパネル本体と同じ——次に消費されるパッケージを ⚡ で表示します。",
+    "c1.cap": "≤3日で赤 · ≤7日で橙（数値はイメージ）",
+    "c2.t": "ワンクリック + 定時実行", "c2.p": "ページでワンクリック。開いた時点で未実施分を自動補完し、毎日 09:30 にはバックグラウンドで静かに完了——ブラウザを開く必要すらありません。", "c2.ok": "3プラットフォーム自動完了",
+    "c3.t": "完全セルフヒーリング", "c3.p": "TRAE のセッション切れは自動取得。Qoder の Web セッションは3日前に更新を促し、WorkBuddy が未起動ならチェックイン時に自動起動します。",
+    "c3.old": "X-Cloudide-Session · 期限切れ", "c3.mid": "↓ 全ストア走査 · 自動取得", "c3.new": "新セッション保存 · JWT 交換成功",
+    "c4.t": "失敗したときだけ呼ぶ", "c4.p": "定時チェックインが失敗したらシステム通知を1件。成功時は黙っています。無人運用こそ、壊れた時に叫ぶ仕組みが必要です。",
+    "c4.toast": "TRAE チェックイン失敗：セッション期限切れ——カードの再ログインへ",
+    "c5.t": "常駐のための省リソース設計", "c5.p": "Cookie走査・ステータス・トークンの多段キャッシュ、バックグラウンドタブは更新を停止——常駐しても軽いまま。", "c5.cap": "全取得 → キャッシュヒット（ローカル実測）",
+    "c6.t": "ドクター：失敗しても迷わせない", "c6.p": "ワンクリックで9項目の分割診断を実行し、どの経路が壊れたかを特定——クライアント未起動か、セッション切れか、API変更か。", "c6.pass": "9/9 合格",
+    "p.eyebrow": "02 — 対応プラットフォーム", "p.h2": "同じコードが、macOS と Windows でそれぞれの作法に従う",
+    "p.p": "一つのマシンに固定されません：パス候補・ローカルIPC・通知は実行環境に応じて自動選択、18項目のセルフテストが守ります。",
+    "p1.d": "ローカルクライアントのログイン状態を読み、その<b>ローカルIPCチャネル</b>経由で認証付きリクエストを代行。未起動ならチェックイン時に自動起動。設定ゼロ。", "p1.tag": "macOS / Windows · 設定ゼロ",
+    "p2.d": "セッションは約14日で失効。失効時は ZCode ブラウザの Cookie から<b>新しいセッションを自動取得</b>し、全ストアを走査して自己修復します。", "p2.tag": "macOS / Windows · 自動修復",
+    "p3.d": "PATは1年有効。パッケージ別期限はWebセッション（約7日）に依存し、3日前にリマインド、ワンクリック更新。チェックインと総額には影響しません。", "p3.tag": "macOS / Windows · 年1回",
+    "p.note": "公式キャンペーンがない日は、バッジは正直に「活動なし」を表示——エラーではなく、事実だけを語ります。",
+    "q.eyebrow": "03 — クイックスタート", "q.h2": "コマンド3行、2分で完了", "q.p": "pip install は一切不要——標準ライブラリのみで書かれているので、クローンしたらそのまま動きます。",
+    "q.c1": "# クローン & セルフテスト（18項目）", "q.c2": "# パネルを起動（ローカルのみ）",
+    "st1.b": "初回起動はカードに従う", "st1.s": "WorkBuddy はクライアントログインを保持、TRAE は「再ログイン」で自動取得、Qoder は PAT を年1回入力。",
+    "st2.b": "毎日自動化したい", "st2.s": "launchd テンプレートを ~/Library/LaunchAgents へ（Windows は schtasks——README に既成コマンド）。", "st2.k": "Windows ユーザー：<kbd>open-panel.bat</kbd> をダブルクリック",
+    "st3.b": "スマホで見たい", "st3.s": "<kbd>--lan</kbd> を付けて起動し、同一 WiFi から Mac の LAN IP を開く——機能は同一です。",
+    "faq.eyebrow": "04 — FAQ", "faq.h2": "最初に正直に言います",
+    "q1": "認証情報はどこに送られますか？",
+    "a1": "どこにも送りません。認証情報はローカルの <b>config.json</b>（権限600、.gitignore 済み、決してコミットされない）に保存。WorkBuddy はローカルクライアントのチャネル経由、TRAE はローカルブラウザの Cookie を読みます。通信先は3プラットフォームの公式APIだけです。",
+    "q2": "ログイン状態はどう取得する？安全？",
+    "a2": "端末に既に存在する認証情報（クライアントファイル・ブラウザCookie・自分で入力したPAT）を読み、公式APIを代理呼び出しします。すべてのリクエストは<b>あなたのPCから</b>発信され、パネルのサーバー（＝あなたのMac）が第三者と通信することはありません。",
+    "q3": "APIが変わったら？リスクは？",
+    "a3": "エンドポイントはリバースエンジニアリングによる非公式なもので、理論上アカウント制限のリスクがあります。実際に1度、上流アップデートで認証情報が読めなくなりました（対応済み）。内蔵ドクターが故障箇所を特定し、セルフヒーリングが大半を復旧、復旧不能な場合は次のアクションを明示します。低調にご利用ください。",
+    "q4": "お金はかかる？Macがスリープしたら？",
+    "a4": "プロジェクト自体は<b>¥0</b>：標準ライブラリのみ、無料。Macがオフの間は 09:30 のジョブは実行されません（起床時に launchd が取りこぼした予定タスクを補完）。24時間運転は無料クラウドで Qoder 部分をホスト可能——README を参照。",
+    "q5": "Windows でも本当に使える？",
+    "a5": "v1.1 から対応：同じコードがパス・名前付きパイプIPC・PowerShell通知を自動切替し、<b>open-panel.bat</b> を同梱。Windows 分岐は18項目のセルフテストを通過していますが、実機での全量検証は未実施——問題があれば issue をどうぞ。",
+    "cta.h2": "チェックインはcronに。<br>ポイントは目に。",
+    "cta.p": "クローン、セルフテスト、起動——3コマンドの後は、もう考える必要がありません。",
+    "cta.gh": "GitHub リポジトリ", "cta.gitee": "Gitee ミラー",
+    "foot.risk": "個人利用のためのオープンソースツールであり、WorkBuddy / TRAE / Qoder とは無関係です。エンドポイントはクライアントからリバースした学習目的のもので、各プラットフォームの規約を守り自己責任でご利用ください。",
+    "aria.gh": "GitHub リポジトリ", "aria.mock": "パネルプレビュー：WorkBuddy / TRAE / Qoder がそれぞれチェックイン済み", "langs.aria": "言語"
+  }
+};
+var TITLES = { zh: "AI 积分签到面板 — WorkBuddy / TRAE / Qoder 一页签完", en: I18N.en.title, ja: I18N.ja.title };
+var DESCS = { zh: document.querySelector('meta[name="description"]').content, en: I18N.en.desc, ja: I18N.ja.desc };
+
+var zhMap = {}, attrZh = {}, currentLang = "zh";
+function applyLang(lang) {
+  var T = I18N[lang] || {};
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    var k = el.getAttribute("data-i18n");
+    if (!(k in zhMap)) zhMap[k] = el.innerHTML;
+    el.innerHTML = (lang === "zh" || T[k] === undefined) ? zhMap[k] : T[k];
+  });
+  document.querySelectorAll("[data-i18n-attr]").forEach(function (el) {
+    el.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
+      var i = pair.indexOf(":"); if (i < 0) return;
+      var attr = pair.slice(0, i), k = pair.slice(i + 1), key = attr + "|" + k;
+      if (!(key in attrZh)) attrZh[key] = el.getAttribute(attr);
+      var v = (lang !== "zh" && T[k] !== undefined) ? T[k] : attrZh[key];
+      el.setAttribute(attr, v);
+    });
+  });
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+  document.title = TITLES[lang];
+  document.querySelector('meta[name="description"]').setAttribute("content", DESCS[lang]);
+  document.querySelectorAll(".lang").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-lang") === lang);
+  });
+  currentLang = lang;
+  try { localStorage.setItem("wbpanel-lang", lang); } catch (e) {}
+}
+document.querySelectorAll(".lang").forEach(function (b) {
+  b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
+});
+var _saved = null; try { _saved = localStorage.getItem("wbpanel-lang"); } catch (e) {}
+var _nav = (navigator.language || "zh-CN");
+applyLang(_saved || (_nav.indexOf("zh") === 0 ? "zh" : _nav.indexOf("ja") === 0 ? "ja" : "en"));
+
+/* ===== 滚动渐显 ===== */
+var _rv = document.querySelectorAll(".rv");
+if ("IntersectionObserver" in window) {
   var _io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('in'); _io.unobserve(e.target); }
+      if (e.isIntersecting) { e.target.classList.add("in"); _io.unobserve(e.target); }
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
   _rv.forEach(function (el) { _io.observe(el); });
 } else {
-  _rv.forEach(function (el) { el.classList.add('in'); });
+  _rv.forEach(function (el) { el.classList.add("in"); });
 }
-// hero 模拟卡进入视口后，触发打卡对勾依次划入
-var _mock = document.getElementById('mockpanel');
+var _mock = document.getElementById("mockpanel");
 if (_mock) {
-  if ('IntersectionObserver' in window) {
+  if ("IntersectionObserver" in window) {
     var _mo = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { _mock.classList.add('in'); _mo.disconnect(); }
+        if (e.isIntersecting) { _mock.classList.add("in"); _mo.disconnect(); }
       });
     }, { threshold: 0.35 });
     _mo.observe(_mock);
-  } else { _mock.classList.add('in'); }
+  } else { _mock.classList.add("in"); }
 }
 </script>
 </body>
