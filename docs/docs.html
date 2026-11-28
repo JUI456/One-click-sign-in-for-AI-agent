@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0f1117">
 <title>文档中心 — AI 积分签到面板</title>
 <meta name="description" content="AI 积分签到面板的文档中心：项目概览、配置使用指南、AI 运维 Runbook、接口参考与 Windows 适配方案。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1d27'/%3E%3Cpath d='M16 34L26 45L48 20' stroke='%2334c77b' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='34' r='5' fill='%234d8dff' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='26' cy='45' r='5' fill='%23f0564f' stroke='%231a1d27' stroke-width='2'/%3E%3Ccircle cx='48' cy='20' r='5' fill='%238b6ef0' stroke='%231a1d27' stroke-width='2'/%3E%3C/svg%3E">
 <style>
   :root {
     /* 视觉 token 同源官网与面板 */
@@ -50,9 +51,13 @@
     border-bottom: 1px solid var(--border);
   }
   header.site .wrap { display: flex; align-items: center; gap: 14px; height: 62px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
-  .brand .dots { display: flex; gap: 4px; }
-  .brand .dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 15px; }
+  .logo {
+    display: grid; place-items: center; width: 34px; height: 34px; flex: none;
+    border-radius: 10px; background: #12141c; border: 1px solid var(--border);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset;
+  }
+  .logo svg { width: 22px; height: 22px; display: block; }
   header.site nav { margin-left: auto; display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
   header.site nav a { padding: 6px 2px; }
   header.site nav a:hover { color: var(--text); }
@@ -134,8 +139,13 @@
 <header class="site">
   <div class="wrap">
     <a class="brand" href="./">
-      <span class="dots">
-        <i style="background:var(--blue)"></i><i style="background:var(--red)"></i><i style="background:var(--purple)"></i>
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5.5 13L10 17.5L18.5 6.5" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="5.5" cy="13" r="1.9" fill="var(--blue)" stroke="#12141c" stroke-width="1.1"/>
+          <circle cx="10" cy="17.5" r="1.9" fill="var(--red)" stroke="#12141c" stroke-width="1.1"/>
+          <circle cx="18.5" cy="6.5" r="1.9" fill="var(--purple)" stroke="#12141c" stroke-width="1.1"/>
+        </svg>
       </span>
       AI 积分签到面板
     </a>
