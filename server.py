@@ -8,6 +8,7 @@
   python3 server.py --resident               # 显式常驻（同默认）
   python3 server.py --checkin-now            # 无界面执行一次签到(供定时任务调用)后退出
   python3 server.py --port 9000              # 指定端口
+  python3 server.py --lan                    # 开放给同一 WiFi 的手机/平板（默认仅本机 127.0.0.1）
 
 监听 0.0.0.0，同一 WiFi 下的手机/平板可直接用 Mac 的局域网 IP 访问（启动时会打印该地址）。
 """
@@ -507,7 +508,7 @@ def workbuddy_checkin(cfg=None):
 TRAE_BASE = "https://api.trae.cn"
 
 
-def grab_browser_session(source="zcode"):
+def grab_browser_session(source="zcode", use_cache=True):
     """从指定浏览器源提取 TRAE 会话串；拿不到返回 None。
 
     支持源：
@@ -517,7 +518,7 @@ def grab_browser_session(source="zcode"):
     - manual: 手动模式（返回 None，由用户手动粘贴）
     """
     if source == "zcode":
-        return _grab_zcode_session()
+        return _grab_zcode_session(use_cache=use_cache)
     elif source in ("chrome", "safari"):
         # macOS 上 Chrome/Safari 的 Cookie 被 Keychain 加密，无法直接读取
         # 返回 None，提示用户切换到 manual 模式或继续使用 ZCode
@@ -534,7 +535,14 @@ def _zcode_cookie_dbs():
     return [p for p in sorted(ZCODE_DIR.rglob("Cookies")) if p.is_file()]
 
 
-def _grab_cookie_from_zcode(cookie_name, host_sub, with_expiry=False):
+# Cookie 扫描结果缓存：扫描要复制全部 Cookies 库到临时目录再开 SQLite，
+# 是状态刷新里最重的本机 I/O，缓存 5 分钟；「重新登录轮询」等需要即时结果的
+# 路径用 use_cache=False 绕过。
+COOKIE_SCAN_TTL = 300
+_COOKIE_SCAN_CACHE = {}
+
+
+def _grab_cookie_from_zcode(cookie_name, host_sub, with_expiry=False, use_cache=True):
     """在 ZCode 的全部 Cookie 库中找指定名字、域名含 host_sub 的 Cookie。
 
     取“最新有效”的一条：优先未过期的，其中再取到期时间最晚的；若全部过期则退回
@@ -542,6 +550,10 @@ def _grab_cookie_from_zcode(cookie_name, host_sub, with_expiry=False):
     用参数化查询只按名字过滤，域名在 Python 里做子串匹配，避免把通配符拼进 SQL。
     with_expiry=True 时返回 (值, 剩余天数或None)，供提前预警使用。
     """
+    key = (cookie_name, host_sub)
+    hit = _COOKIE_SCAN_CACHE.get(key)
+    if use_cache and hit and time.time() - hit["t"] < COOKIE_SCAN_TTL:
+        return (hit["val"], hit["days"]) if with_expiry else hit["val"]
     import shutil as _sh
     import sqlite3 as _sq
     import tempfile as _tf
@@ -567,20 +579,22 @@ def _grab_cookie_from_zcode(cookie_name, host_sub, with_expiry=False):
             if val:
                 cands.append((int(exp or 0), val))
     if not cands:
+        _COOKIE_SCAN_CACHE[key] = {"t": time.time(), "val": None, "days": None}
         return (None, None) if with_expiry else None
     now = int((time.time() + 11644473600) * 1000000)  # WebKit 纪元(1601)微秒
     best_exp, val = max(fresh or cands, key=lambda c: c[0]) if (fresh := [c for c in cands if c[0] == 0 or c[0] > now]) else max(cands, key=lambda c: c[0])
+    days = None
+    if best_exp:
+        days = round((best_exp / 1e6 - 11644473600 - time.time()) / 86400, 1)
+    _COOKIE_SCAN_CACHE[key] = {"t": time.time(), "val": val, "days": days}
     if with_expiry:
-        days = None
-        if best_exp:
-            days = round((best_exp / 1e6 - 11644473600 - time.time()) / 86400, 1)
         return val, days
     return val
 
 
-def _grab_zcode_session():
+def _grab_zcode_session(use_cache=True):
     """在 ZCode 各 Cookie 库提取最新的 TRAE 会话串；拿不到返回 None。"""
-    return _grab_cookie_from_zcode("X-Cloudide-Session", "trae.cn")
+    return _grab_cookie_from_zcode("X-Cloudide-Session", "trae.cn", use_cache=use_cache)
 
 
 def grab_trae_session():
@@ -603,7 +617,8 @@ def trae_token_with_heal(cfg):
         token, err = None, "尚未配置 TRAE 登录"
 
     source = cfg.get("cookie_source", "zcode")
-    fresh = grab_browser_session(source)
+    # 自愈必须看最新 Cookie：绕过 5 分钟扫描缓存，否则刚登录的会话要等缓存过期才能被抓到
+    fresh = grab_browser_session(source, use_cache=False)
     if fresh and fresh != session:
         tok2, err2 = trae_get_token(fresh)
         if tok2:
@@ -785,10 +800,25 @@ def qoder_base_headers():
             "user-agent": "qoder/1.1.47", "cosy-version": "1.0.1", "cosy-clienttype": "5"}
 
 
+# Qoder jobToken 缓存：换一次管约 24h，避免每 5 分钟的状态刷新都重复换取
+_QODER_JOB_CACHE = {}
+
+
 def qoder_job_token(pat, region):
+    hit = _QODER_JOB_CACHE.get(region)
+    if hit and hit["exp"] - time.time() > 3600:  # 剩余不足 1 小时就重换
+        return hit["token"], None
     url = qoder_endpoints(region)["openapi"] + "/api/v1/jobToken/exchange"
     st, data, _ = http_json(url, "POST", qoder_base_headers(), {"personal_token": pat})
     if st == 200 and isinstance(data, dict) and data.get("token"):
+        exp = None
+        try:
+            ea = data.get("expires_at")
+            if isinstance(ea, str):
+                exp = datetime.fromisoformat(ea.replace("Z", "+00:00")).timestamp()
+        except Exception:
+            exp = None
+        _QODER_JOB_CACHE[region] = {"token": data["token"], "exp": exp or time.time() + 6 * 3600}
         return data["token"], None
     return None, f"PAT 换取 token 失败 HTTP {st}: {_snip(data)}"
 
@@ -822,15 +852,15 @@ def qoder_usage(token, region):
     return {"packages": packs, "expiry": expiry}
 
 
-def grab_qoder_web_cookie():
+def grab_qoder_web_cookie(use_cache=True):
     """在 ZCode 各 Cookie 库读 qoder.cn 的网页会话（取最新有效一条；可选增强数据源）。
 
     用户可能在 ZCode 内嵌浏览器或其它入口登录 qoder.cn，新会话落库位置不定，故扫描
     全部 ZCode Cookies 库，避免只读旧库导致登录后仍显示未登录。"""
-    return _grab_cookie_from_zcode("qoder_session_cookie", "qoder.cn")
+    return _grab_cookie_from_zcode("qoder_session_cookie", "qoder.cn", use_cache=use_cache)
 
 
-def qoder_web_packages():
+def qoder_web_packages(use_cache=True):
     """用内置浏览器的 qoder.cn 登录态抓逐包额度（含真实到期日）。
 
     返回 (packs, reason)：成功 -> (列表, None)；失败 -> (None, 原因)。
@@ -838,7 +868,7 @@ def qoder_web_packages():
     多为约 7 天过期）、'http-xxx'、'empty'（返回体无逐包数据）。
     网页会话失效时面板退回 openapi 汇总数据（无逐包到期日），不影响签到，
     并在卡片上给出重新登录提示。"""
-    cookie = grab_qoder_web_cookie()
+    cookie = grab_qoder_web_cookie(use_cache=use_cache)
     if not cookie:
         return None, "no-cookie"
     h = {"accept": "application/json", "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X)",
@@ -889,6 +919,7 @@ def qoder_status(cfg):
         _, web_days = _grab_cookie_from_zcode("qoder_session_cookie", "qoder.cn", with_expiry=True)
     # 顺带查今天签到活动的领取状态（无活动或已领都视为无需再签）
     checked = None
+    no_campaign = False
     openapi = qoder_endpoints(region)["openapi"]
     h = qoder_base_headers()
     h["authorization"] = "Bearer " + token
@@ -899,7 +930,12 @@ def qoder_status(cfg):
         benefit = next((c for c in camps if c.get("actionType") == "CLAIM_BENEFIT"), None)
         if benefit:
             checked = benefit.get("claimStatus") == "CLAIMED"
+        else:
+            # 活动列表拉到了但没有签到活动（可能轮空/已下线，只剩促销弹窗）：
+            # 如实标记「今日无活动」，避免前端显示成「未知」让人以为出故障
+            no_campaign = True
     return {"ok": True, "configured": True, "checked_in_today": checked,
+            "no_campaign_today": no_campaign,
             "credits_remain": sum(p["remain"] for p in packs) if packs else 0,
             "credits_total": sum(p.get("total") or 0 for p in packs),
             "credits_used": sum(p.get("used") or 0 for p in packs),
@@ -1056,8 +1092,16 @@ def collect_status(cfg=None):
         "by_platform": {k: round(v, 4) for k, v in used_today.items()},
     }
     out["mode"] = {"idle_timeout": IDLE_TIMEOUT, "resident": RESIDENT}
-    STATE_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    body = json.dumps(out, ensure_ascii=False, indent=1)
+    if body != STATE_CACHE.get("body"):  # 状态没变就不写盘，减少周期性磁盘写
+        STATE_PATH.write_text(body)
+    STATE_CACHE.update(t=time.time(), body=body)
     return out
+
+
+# /api/status 的短缓存（30 秒）：多个标签页/手机同时开着时，避免每个请求都触发
+# 一轮完整的三平台状态采集；签到等写操作会即时刷新此缓存
+STATE_CACHE = {"t": 0.0, "body": None}
 
 
 def today_checkin_info(platform, history=None):
@@ -1076,6 +1120,19 @@ def today_checkin_info(platform, history=None):
         if r and r.get("ok") and r.get("status") == "claimed":
             return {"at": rec["time"][11:16], "by": by_map.get(rec.get("source"), "面板")}
     return None
+
+
+def notify_mac(title, msg):
+    """macOS 通知中心弹一条系统通知（仅失败兜底时用；任何异常都静默忽略）。"""
+    try:
+        import subprocess as _sp
+        msg = msg.replace('"', "'")
+        title = title.replace('"', "'")
+        _sp.run(["osascript", "-e",
+                 f'display notification "{msg}" with title "{title}"'],
+                capture_output=True, timeout=10)
+    except Exception:
+        pass
 
 
 def run_checkin(only=None, source="manual"):
@@ -1115,6 +1172,13 @@ def run_checkin(only=None, source="manual"):
     HISTORY_PATH.write_text(json.dumps(history[:100], ensure_ascii=False, indent=1))
     os.chmod(HISTORY_PATH, 0o600)
     collect_status()
+    # 定时/自动补签失败时弹系统通知——「无感」的另一面是失败必须主动喊人，不能静默坏掉
+    if source in ("cron", "auto"):
+        failed = [n for n, r in results.items() if not r.get("ok")]
+        if failed:
+            names = {"workbuddy": "WorkBuddy", "trae": "TRAE", "qoder": "Qoder"}
+            notify_mac("AI 签到面板",
+                       "⚠️ " + "、".join(names.get(n, n) for n in failed) + " 签到失败，打开面板查看详情")
     return record
 
 
@@ -1138,8 +1202,15 @@ class Handler(BaseHTTPRequestHandler):
         LAST_ACTIVITY["t"] = time.time()  # 任意请求都视为有活动（含浏览器每 5 分钟自动刷新）
         if self.path in ("/", "/index.html"):
             self._send(200, INDEX_PATH.read_bytes(), "text/html; charset=utf-8")
-        elif self.path == "/api/status":
-            self._json(collect_status())
+        elif self.path.split("?")[0] == "/api/status":
+            # 30 秒短缓存：多标签页/手机同开时避免重复采集；「🔄 刷新」按钮带 fresh=1 强制最新
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            if "fresh=1" not in q and STATE_CACHE.get("body") and time.time() - STATE_CACHE["t"] < 30:
+                self._send(200, STATE_CACHE["body"].encode())
+            else:
+                self._json(collect_status())
+        elif self.path == "/api/doctor":
+            self._json(doctor_report())
         elif self.path == "/api/history":
             try:
                 self._json(json.loads(HISTORY_PATH.read_text()))
@@ -1201,7 +1272,8 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/grab_qoder":
             # Qoder 逐包明细依赖内置浏览器里的 qoder.cn 网页会话（约 7 天过期）。
             # 前端在卡片上点「重新登录」后轮询本接口：用户在新标签页登录成功即可拿到会话。
-            packs, reason = qoder_web_packages()
+            # 轮询需要即时结果，绕过 Cookie 扫描缓存
+            packs, reason = qoder_web_packages(use_cache=False)
             if packs:
                 msg = "已自动获取 Qoder 网页登录 ✓"
             elif reason == "expired":
@@ -1255,12 +1327,65 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "not found"}, 404)
 
 
+def doctor_report():
+    """链路体检：分段自检三个平台的凭据/网络链路，快速定位断在哪一环。"""
+    cfg = load_config()
+    checks = []
+
+    def add(name, ok, detail=""):
+        checks.append({"name": name, "ok": ok, "detail": detail})
+
+    # ---- WorkBuddy：endpoint.json → wbipc socket → 认证转发 ----
+    ep_ok = WBIPC_ENDPOINT.exists()
+    add("WB-1 客户端IPC入口(endpoint.json)", ep_ok, str(WBIPC_ENDPOINT) if ep_ok else "文件不存在")
+    alive = ep_ok and wb_ipc_alive()
+    if ep_ok:
+        add("WB-2 本地服务可连", alive, "客户端运行中" if alive else "客户端未运行（签到时会自动拉起）")
+    if alive:
+        res = wb_ipc_fetch_all([{"path": "/v2/billing/meter/checkin-activity-status",
+                                 "method": "POST", "body": b"{}"}])
+        ok = bool(res and res[0][0] == 200)
+        add("WB-3 认证转发查额度", ok, f"HTTP {res[0][0]}" if res else "握手或转发失败")
+    else:
+        add("WB-3 认证转发查额度", None, "跳过：客户端未运行")
+
+    # ---- TRAE：浏览器Cookie → 换JWT ----
+    val, days = _grab_cookie_from_zcode("X-Cloudide-Session", "trae.cn",
+                                        with_expiry=True, use_cache=False)
+    add("TRAE-1 浏览器会话Cookie", bool(val),
+        (f"找到，剩余≈{days}天" if days is not None else "找到") if val else "ZCode Cookie 库中未找到")
+    session = (cfg.get("trae_session") or "").strip()
+    if session:
+        tok, err = trae_get_token(session)
+        add("TRAE-2 会话换JWT", bool(tok), err or "OK")
+    else:
+        add("TRAE-2 会话换JWT", None, "跳过：未配置会话串（依赖自动获取）")
+
+    # ---- Qoder：PAT → 换token；网页Cookie → 逐包明细 ----
+    pat = (cfg.get("qoder_pat") or "").strip()
+    add("QODER-1 PAT已配置", bool(pat), "")
+    if pat:
+        tok, err = qoder_job_token(pat, cfg.get("qoder_region") or "china")
+        add("QODER-2 PAT换token", bool(tok), err or "OK")
+    cval, cdays = _grab_cookie_from_zcode("qoder_session_cookie", "qoder.cn",
+                                          with_expiry=True, use_cache=False)
+    add("QODER-3 网页会话Cookie", bool(cval),
+        (f"找到，剩余≈{cdays}天" if cdays is not None else "找到") if cval else "未找到（签到/总额度不受影响）")
+    packs, reason = qoder_web_packages(use_cache=False)
+    add("QODER-4 逐包明细接口", bool(packs), "OK" if packs else f"reason={reason}")
+
+    return {"time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "checks": checks,
+            "ok": all(c["ok"] is not False for c in checks)}
+
+
 def _parse_mode_args():
-    """解析运行模式参数，返回 (idle_seconds, resident, open_browser, port)。"""
+    """解析运行模式参数，返回 (idle_seconds, resident, open_browser, port, lan)。"""
     idle = 0
     resident = False
     open_browser = False
     port = DEFAULT_CONFIG["port"]
+    lan = "--lan" in sys.argv
     if "--resident" in sys.argv:
         resident = True
     if "--open" in sys.argv:
@@ -1275,7 +1400,7 @@ def _parse_mode_args():
             port = int(sys.argv[sys.argv.index("--port") + 1])
         except (ValueError, IndexError):
             pass
-    return idle, resident, open_browser, port
+    return idle, resident, open_browser, port, lan
 
 
 def main():
@@ -1284,19 +1409,23 @@ def main():
         rec = run_checkin(source="cron")
         print(json.dumps(rec, ensure_ascii=False, indent=1))
         return
-    idle, resident, open_browser, port = _parse_mode_args()
+    idle, resident, open_browser, port, lan = _parse_mode_args()
     IDLE_TIMEOUT = idle
     RESIDENT = resident or idle == 0  # 没给 --idle-shutdown 也没给 --resident → 默认常驻
     cfg = load_config()
-    # 监听所有网卡，同 WiFi 下的手机也能访问；凭据仍只在本机读取，页面不含 token
-    httpd = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    # 默认只监听本机回环（无鉴权服务不对局域网敞开）；需要手机/平板访问时加 --lan
+    bind_host = "0.0.0.0" if lan else "127.0.0.1"
+    httpd = ThreadingHTTPServer((bind_host, port), Handler)
     LAST_ACTIVITY["t"] = time.time()
     BOOT_TIME = time.time()
     tag = f"轻量模式（空闲 {idle // 60} 分钟自动关闭）" if idle > 0 else "常驻模式"
     print(f"签到面板已启动: http://127.0.0.1:{port} · {tag}")
-    ip = lan_ip()
-    if ip:
-        print(f"手机/平板访问: http://{ip}:{port}（需与本机同一 WiFi；首次启动请在系统弹窗允许 Python 接收传入连接）")
+    if lan:
+        ip = lan_ip()
+        if ip:
+            print(f"手机/平板访问: http://{ip}:{port}（需与本机同一 WiFi；首次启动请在系统弹窗允许 Python 接收传入连接）")
+    else:
+        print("仅本机可访问（如需手机/平板访问，加 --lan 参数重新启动）")
     if open_browser:
         try:
             webbrowser.open(f"http://127.0.0.1:{port}/")
