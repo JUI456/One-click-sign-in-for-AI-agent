@@ -34,3 +34,4 @@
 - 中文（默认）：https://jui456.github.io/One-click-sign-in-for-AI-agent/
 - English: https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=en
 - 日本語: https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=ja
+- Tiếng Việt: https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=vi

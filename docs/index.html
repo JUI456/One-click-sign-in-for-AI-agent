@@ -12,6 +12,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/">
 <link rel="alternate" hreflang="en" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=en">
 <link rel="alternate" hreflang="ja" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=ja">
+<link rel="alternate" hreflang="vi" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/?lang=vi">
 <link rel="alternate" hreflang="x-default" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/">
 <meta http-equiv="content-language" content="zh-CN">
 <meta property="og:type" content="website">
@@ -521,6 +522,11 @@
           <span>日本語</span>
           <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
         </button>
+        <button class="lang-opt" data-lang="vi" type="button" role="option">
+          <span class="fl"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#da251d"/><polygon fill="#ffde00" points="10,3.8 10.8,5.9 13,6 11.3,7.4 11.9,9.6 10,8.4 8.1,9.6 8.7,7.4 7,6 9.2,5.9"/></svg></span>
+          <span>Tiếng Việt</span>
+          <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
       </div>
     </div>
     <a class="gh-btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener" data-i18n-attr="aria-label:aria.gh">
@@ -943,10 +949,62 @@ var I18N = {
     "cta.gh": "GitHub リポジトリ", "cta.gitee": "Gitee ミラー",
     "foot.risk": "個人利用のためのオープンソースツールであり、WorkBuddy / TRAE / Qoder とは無関係です。エンドポイントはクライアントからリバースした学習目的のもので、各プラットフォームの規約を守り自己責任でご利用ください。",
     "aria.gh": "GitHub リポジトリ", "aria.mock": "パネルプレビュー：WorkBuddy / TRAE / Qoder がそれぞれチェックイン済み", "langs.aria": "言語"
+  },
+  vi: {
+    "title": "Bảng check-in điểm AI — WorkBuddy / TRAE / Qoder gọn trong một trang",
+    "desc": "Bảng check-in mã nguồn mở chạy tại chỗ: check-in một chạm & theo lịch cho WorkBuddy / TRAE / Qoder, chi tiết điểm theo từng gói với cảnh báo hết hạn, tự phục hồi hoàn toàn. Thư viện chuẩn Python thuần — thông tin đăng nhập không rời khỏi máy của bạn.",
+    "nav.f": "Tính năng", "nav.p": "Nền tảng", "nav.q": "Bắt đầu nhanh", "nav.faq": "Hỏi đáp", "nav.docs": "Tài liệu",
+    "hero.eyebrow": "Ưu tiên cục bộ · Mã nguồn mở · Không phụ thuộc pip",
+    "hero.h1": "Check-in cho ba nền tảng AI,<br>gọn trên <span class=\"green\">một trang</span>",
+    "hero.sub": "Check-in một chạm và theo lịch cho WorkBuddy / TRAE / Qoder, chi tiết điểm theo từng gói, cảnh báo hết hạn và tự phục hồi hoàn toàn. Dịch vụ chạy trên máy của bạn — <b>thông tin đăng nhập không rời khỏi máy</b>; bảng chỉ đọc trạng thái đăng nhập cục bộ.",
+    "btn.gh": "Clone trên GitHub", "btn.gitee": "Gitee mirror", "btn.release": "Tải v1.0.0",
+    "facts.1": "Tự động check-in lúc 09:30 hằng ngày", "facts.2": "macOS + Windows", "facts.3": "Chỉ thông báo khi thất bại",
+    "mock.sum": "Cả ba nền tảng đã check-in hôm nay · chuỗi 24 ngày",
+    "s1.l": "nền tảng trên một trang", "s2.small": "phụ thuộc pip", "s2.l": "thuần thư viện chuẩn — clone và chạy",
+    "s3.small": "lượt tự kiểm", "s3.l": "--selftest bảo vệ mọi thay đổi", "s4.l": "truy cập cache (quét đầy đủ 1.77s)",
+    "f.eyebrow": "01 — Nó làm gì", "f.h2": "Để máy lo chuyện「sợ điểm hết hạn mà không hay biết」",
+    "f.p": "Mọi tính năng sinh ra từ một nỗi đau thực: ba quy tắc khác nhau, hàng chục gói điểm, hạn sử dụng nằm rải rác trên ba trang quản trị. Bảng này gom tất cả vào một trang.",
+    "c1.t": "Chi tiết từng gói & cảnh báo hết hạn",
+    "c1.p": "Liệt kê <b>đã dùng / tổng</b> của mọi gói điểm và hạn đến chính xác đến giây; quy tắc màu giống hệt bảng — ⚡ đánh dấu gói sẽ bị tiêu tiếp theo.",
+    "c1.cap": "≤3 ngày đỏ · ≤7 ngày cam (số liệu minh họa)",
+    "c2.t": "Một chạm + theo lịch", "c2.p": "Một cú nhấp trên trang; mở bảng sẽ tự bù những ngày còn thiếu; lúc 09:30 hằng ngày hoàn thành âm thầm trong nền — không cần mở trình duyệt.", "c2.ok": "ba nền tảng tự hoàn tất",
+    "c3.t": "Tự phục hồi hoàn toàn", "c3.p": "Phiên TRAE hết hạn sẽ tự lấy lại; phiên web Qoder nhắc gia hạn trước 3 ngày; WorkBuddy chưa mở sẽ tự khởi động khi check-in.",
+    "c3.old": "X-Cloudide-Session · đã hết hạn", "c3.mid": "↓ quét đa kho · tự lấy mới", "c3.new": "Phiên mới đã lưu · đổi JWT thành công",
+    "c4.t": "Chỉ làm phiền khi thất bại", "c4.p": "Check-in theo lịch thất bại sẽ có một thông báo hệ thống; thành công thì im lặng. Vận hành không giám sát chỉ ổn khi có cơ chế báo ngay khi gặp sự cố.",
+    "c4.toast": "Check-in TRAE thất bại: phiên hết hạn — nhấn đăng nhập lại trên thẻ",
+    "c5.t": "Tiết kiệm cho chế độ thường trú", "c5.p": "Cache nhiều tầng cho quét cookie, trạng thái và token; tab nền dừng làm mới — thường trú mà vẫn nhẹ nhàng.", "c5.cap": "quét đầy đủ → truy cập cache (đo thực tế)",
+    "c6.t": "Doctor: hỏng đâu biết ngay", "c6.p": "Một cú nhấp chạy chín kiểm tra phân đoạn và cho biết mắt xích nào gãy — client chưa mở, phiên hết hạn, hay nền tảng đổi API.", "c6.pass": "9/9 đạt",
+    "p.eyebrow": "02 — Nền tảng được hỗ trợ", "p.h2": "Một codebase — macOS và Windows, mỗi nền tảng một cách riêng",
+    "p.p": "Không gắn cứng vào một máy: ứng viên đường dẫn, IPC cục bộ và thông báo tự thích nghi với hệ điều hành, được 18 bài tự kiểm bảo vệ.",
+    "p1.d": "Đọc trạng thái đăng nhập của client cục bộ và gửi yêu cầu xác thực qua <b>kênh IPC cục bộ</b>; nếu client chưa chạy, hành động check-in sẽ tự khởi động nó. Cấu hình bằng không.", "p1.tag": "macOS / Windows · không cấu hình",
+    "p2.d": "Phiên tồn tại ~14 ngày; khi hết hạn bảng <b>tự lấy phiên mới</b> từ kho cookie trình duyệt ZCode, quét mọi kho.", "p2.tag": "macOS / Windows · tự phục hồi",
+    "p3.d": "PAT dùng được một năm; chi tiết theo gói đi qua phiên web (~7 ngày), nhắc trước 3 ngày và gia hạn một chạm. Check-in và tổng điểm không bị ảnh hưởng.", "p3.tag": "macOS / Windows · mỗi năm một lần",
+    "p.note": "Vào những ngày không có chiến dịch chính thức, huy hiệu hiển thị trung thực \"Không có chiến dịch\" thay vì báo lỗi — bảng chỉ nói sự thật.",
+    "q.eyebrow": "03 — Bắt đầu nhanh", "q.h2": "Ba dòng lệnh, hai phút", "q.p": "Không cần pip install gì — viết bằng thư viện chuẩn; clone là chạy.",
+    "q.c1": "# Clone & tự kiểm (18 bài)", "q.c2": "# Khởi động bảng (chỉ cục bộ)",
+    "st1.b": "Mở lần đầu, làm theo thẻ", "st1.s": "Giữ client WorkBuddy đăng nhập; TRAE hết hạn nhấn Đăng nhập lại để tự lấy; Qoder nhập PAT mỗi năm một lần.",
+    "st2.b": "Muốn tự động hằng ngày", "st2.s": "Đưa mẫu launchd vào ~/Library/LaunchAgents (Windows dùng schtasks — có sẵn trong README).", "st2.k": "Người dùng Windows: nhấp đúp <kbd>open-panel.bat</kbd>",
+    "st3.b": "Xem trên điện thoại", "st3.s": "Chạy với <kbd>--lan</kbd> và mở IP LAN của Mac trong cùng WiFi — tính năng giống hệt.",
+    "faq.eyebrow": "04 — Hỏi đáp", "faq.h2": "Nói thẳng ngay từ đầu",
+    "q1": "Thông tin đăng nhập của tôi được gửi đi đâu?",
+    "a1": "Không gửi đi đâu cả. Chúng nằm trong <b>config.json</b> cục bộ (quyền 600, đã bị .gitignore loại, không bao giờ vào repo); WorkBuddy đi qua kênh cục bộ của client, TRAE đọc Cookie trình duyệt của bạn. Dịch vụ chỉ nói chuyện với API chính thức của ba nền tảng.",
+    "q2": "Nó lấy trạng thái đăng nhập thế nào — có an toàn không?",
+    "a2": "Nó đọc thông tin đăng nhập đã có trên máy (file client, cookie trình duyệt, PAT bạn nhập) và gọi API chính thức thay bạn. Mọi yêu cầu đi ra từ <b>máy của chính bạn</b> — máy chủ của bảng (chính là máy bạn) không liên lạc với bên thứ ba.",
+    "q3": "Nền tảng đổi API thì sao? Có bị rủi ro không?",
+    "a3": "Các endpoint là kỹ thuật đảo ngược, không được cấp phép chính thức — về lý thuyết có rủi ro giới hạn tài khoản, và từng có một lần nâng cấp khiến không đọc được thông tin đăng nhập (đã thích ứng). Doctor tích hợp giúp khoanh vùng lỗi, tự phục hồi xử lý được phần lớn, phần không khôi phục được sẽ nói rõ cần làm gì. Hãy tự đánh giá và dùng thấp ký.",
+    "q4": "Có tốn tiền không? Mac tắt máy thì sao?",
+    "a4": "Dự án <b>¥0</b>: thuần thư viện chuẩn, mã nguồn mở miễn phí. Khi Mac tắt, job 09:30 không chạy (launchd sẽ chạy bù lịch bị lỡ khi mở máy); muốn 24/7 có thể chạy phần Qoder trên cloud miễn phí — xem README.",
+    "q5": "Windows có thật sự dùng được không?",
+    "a5": "Hỗ trợ từ v1.1: một codebase tự chọn cấu hình theo nền tảng (ứng viên đường dẫn, IPC named pipe, thông báo PowerShell), kèm <b>open-panel.bat</b>. Nhánh Windows vượt 18 bài tự kiểm về hình dạng nhưng chưa được xác minh trên máy thật — gặp vấn đề cứ mở issue.",
+    "cta.h2": "Giao check-in cho cron.<br>Nhận lại điểm trong tầm mắt.",
+    "cta.p": "Clone, tự kiểm, khởi động — ba lệnh xong là không phải nghĩ nữa.",
+    "cta.gh": "Kho GitHub", "cta.gitee": "Gitee mirror",
+    "foot.risk": "Công cụ mã nguồn mở cho mục đích cá nhân, không liên kết với WorkBuddy / TRAE / Qoder; endpoint được đảo ngược từ client chỉ nhằm học tập — hãy tuân thủ điều khoản từng nền tảng và tự chịu rủi ro.",
+    "aria.gh": "Kho GitHub", "aria.mock": "Xem trước bảng: WorkBuddy, TRAE và Qoder đều đã check-in", "langs.aria": "Ngôn ngữ"
   }
 };
-var TITLES = { zh: "AI 积分签到面板 — WorkBuddy / TRAE / Qoder 一页签完", en: I18N.en.title, ja: I18N.ja.title };
-var DESCS = { zh: document.querySelector('meta[name="description"]').content, en: I18N.en.desc, ja: I18N.ja.desc };
+var TITLES = { zh: "AI 积分签到面板 — WorkBuddy / TRAE / Qoder 一页签完", en: I18N.en.title, ja: I18N.ja.title, vi: I18N.vi.title };
+var DESCS = { zh: document.querySelector('meta[name="description"]').content, en: I18N.en.desc, ja: I18N.ja.desc, vi: I18N.vi.desc };
 
 var zhMap = {}, attrZh = {}, currentLang = "zh";
 function applyLang(lang) {
@@ -972,7 +1030,7 @@ function applyLang(lang) {
     b.classList.toggle("on", b.getAttribute("data-lang") === lang);
   });
   var _code = document.querySelector(".lang-btn .code");
-  if (_code) _code.textContent = ({ zh: "ZH", en: "EN", ja: "JA" })[lang] || lang.toUpperCase();
+  if (_code) _code.textContent = ({ zh: "ZH", en: "EN", ja: "JA", vi: "VI" })[lang] || lang.toUpperCase();
   document.querySelectorAll(".lang").forEach(function (b) {
     b.classList.toggle("on", b.getAttribute("data-lang") === lang);
   });
@@ -1011,7 +1069,7 @@ if (_lb) {
 var _saved = null; try { _saved = localStorage.getItem("wbpanel-lang"); } catch (e) {}
 var _qs = null; try { _qs = new URLSearchParams(location.search).get("lang"); } catch (e) {}
 var _nav = (navigator.language || "zh-CN");
-var _init = (_qs && ["zh", "en", "ja"].indexOf(_qs) >= 0) ? _qs
+var _init = (_qs && ["zh", "en", "ja", "vi"].indexOf(_qs) >= 0) ? _qs
   : (_saved || (_nav.indexOf("zh") === 0 ? "zh" : _nav.indexOf("ja") === 0 ? "ja" : "en"));
 applyLang(_init);
 

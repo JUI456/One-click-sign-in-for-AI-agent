@@ -12,6 +12,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html">
 <link rel="alternate" hreflang="en" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html?lang=en">
 <link rel="alternate" hreflang="ja" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html?lang=ja">
+<link rel="alternate" hreflang="vi" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html?lang=vi">
 <link rel="alternate" hreflang="x-default" href="https://jui456.github.io/One-click-sign-in-for-AI-agent/docs.html">
 <meta http-equiv="content-language" content="zh-CN">
 <meta property="og:type" content="website">
@@ -257,6 +258,11 @@
           <span>日本語</span>
           <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
         </button>
+        <button class="lang-opt" data-lang="vi" type="button" role="option">
+          <span class="fl"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#da251d"/><polygon fill="#ffde00" points="10,3.8 10.8,5.9 13,6 11.3,7.4 11.9,9.6 10,8.4 8.1,9.6 8.7,7.4 7,6 9.2,5.9"/></svg></span>
+          <span>Tiếng Việt</span>
+          <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
       </div>
     </div>
     <a class="gh-btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener" data-i18n-attr="aria-label:aria.gh">
@@ -399,10 +405,28 @@ var I18N = {
     "link.gh": "GitHub で読む", "link.gitee": "Gitee で読む",
     "d.tip": "<b>コードを触る前にセルフテスト：</b>変更後は必ず <code>python3 server.py --selftest</code>——18項目すべて合格（終了コード0）で完了。ドキュメントに書いてある、このプロジェクトの規律です。",
     "aria.gh": "GitHub リポジトリ", "langs.aria": "言語"
+  },
+  vi: {
+    "title": "Tài liệu — Bảng check-in điểm AI",
+    "desc": "Trung tâm tài liệu của Bảng check-in điểm AI: tổng quan, hướng dẫn cấu hình, runbook vận hành AI, tham khảo API & phương án thích ứng Windows đã triển khai.",
+    "nav.home": "Trang chủ", "nav.f": "Tính năng", "nav.q": "Bắt đầu nhanh", "nav.faq": "Hỏi đáp",
+    "d.eyebrow": "Tài liệu", "d.h1": "Bốn tài liệu, bốn vai trò",
+    "d.p": "Tất cả tự cập nhật theo repo — những gì bạn đọc trên GitHub / Gitee <b>luôn là bản mới nhất</b> (có mục lục và tô sáng cú pháp). Chọn lối vào phù hợp với vai trò của bạn:",
+    "d1.who": "Mọi người · đọc trước", "d1.t": "Tổng quan & kiến trúc",
+    "d1.p": "Sơ đồ luồng hệ thống, nguồn thông tin đăng nhập từng nền tảng, cách khởi động, truy cập từ điện thoại, thiết kế hiệu năng và nhật ký thay đổi — <b>bắt đầu từ đây để có bức tranh tổng thể</b>.",
+    "d2.who": "Sử dụng hằng ngày · cho người dùng", "d2.t": "Hướng dẫn cấu hình & sử dụng",
+    "d2.p": "Cách cấu hình từng nền tảng, ý nghĩa từng mục cài đặt, cài job định kỳ, bảng tự vấn FAQ — <b>sau khi thiết lập chỉ cần tài liệu này</b>.",
+    "d3.who": "Trợ lý AI / tự động hóa · vận hành", "d3.t": "Hướng dẫn chạy nhanh cho AI (Runbook)",
+    "d3.p": "Quy trình chuẩn giúp trợ lý AI chạy bảng mà không cần con người: tự định vị dự án, khởi động dịch vụ, check-in một chạm, phân nhánh tự phục hồi theo <b>/api/status</b> — kèm tra cứu nhanh toàn bộ API và tiêu chí \"hoàn thành\".",
+    "d4.who": "Nhà phát triển / AI kế thừa · nâng cao", "d4.t": "Tham khảo API & thích ứng Windows",
+    "d4.p": "Chi tiết thực đo và cạm bẫy của API thượng nguồn cả ba nền tảng, <b>giao thức wbipc IPC cục bộ</b>, đánh giá và thiết kế đã triển khai cho Windows, cùng lưu ý bảo trì bắt buộc đọc.",
+    "link.gh": "Đọc trên GitHub", "link.gitee": "Đọc trên Gitee",
+    "d.tip": "<b>Chạy tự kiểm trước khi sửa code:</b> sau mọi thay đổi chạy <code>python3 server.py --selftest</code> — 18 bài hồi quy đều đạt (exit 0) mới tính xong. Nó nằm trong tài liệu, và là kỷ luật của dự án này.",
+    "aria.gh": "Kho GitHub", "langs.aria": "Ngôn ngữ"
   }
 };
-var TITLES = { zh: "文档中心 — AI 积分签到面板", en: I18N.en.title, ja: I18N.ja.title };
-var DESCS = { zh: document.querySelector('meta[name="description"]').content, en: I18N.en.desc, ja: I18N.ja.desc };
+var TITLES = { zh: "文档中心 — AI 积分签到面板", en: I18N.en.title, ja: I18N.ja.title, vi: I18N.vi.title };
+var DESCS = { zh: document.querySelector('meta[name="description"]').content, en: I18N.en.desc, ja: I18N.ja.desc, vi: I18N.vi.desc };
 
 var zhMap = {}, attrZh = {};
 function applyLang(lang) {
@@ -428,7 +452,7 @@ function applyLang(lang) {
     b.classList.toggle("on", b.getAttribute("data-lang") === lang);
   });
   var _code = document.querySelector(".lang-btn .code");
-  if (_code) _code.textContent = ({ zh: "ZH", en: "EN", ja: "JA" })[lang] || lang.toUpperCase();
+  if (_code) _code.textContent = ({ zh: "ZH", en: "EN", ja: "JA", vi: "VI" })[lang] || lang.toUpperCase();
   document.querySelectorAll(".lang").forEach(function (b) {
     b.classList.toggle("on", b.getAttribute("data-lang") === lang);
   });
@@ -466,7 +490,7 @@ if (_lb) {
 var _saved = null; try { _saved = localStorage.getItem("wbpanel-lang"); } catch (e) {}
 var _qs = null; try { _qs = new URLSearchParams(location.search).get("lang"); } catch (e) {}
 var _nav = (navigator.language || "zh-CN");
-var _init = (_qs && ["zh", "en", "ja"].indexOf(_qs) >= 0) ? _qs
+var _init = (_qs && ["zh", "en", "ja", "vi"].indexOf(_qs) >= 0) ? _qs
   : (_saved || (_nav.indexOf("zh") === 0 ? "zh" : _nav.indexOf("ja") === 0 ? "ja" : "en"));
 applyLang(_init);
 
