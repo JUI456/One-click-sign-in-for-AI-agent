@@ -509,7 +509,7 @@
     .qs { grid-template-columns: 1fr; }
   }
   @media (max-width: 768px) {
-    .wrap { padding-left: 20px; padding-right: 20px; }
+    .wrap { padding-left: 24px; padding-right: 24px; }  /* 768 仍按桌面边缘口径（≥24px） */
     header.site { position: relative; z-index: 50; }  /* 保持文档流位置，同时建立层叠上下文：语言下拉必须浮在后续区块之上 */
     header.site nav { display: none; }
     section { padding: 68px 0; }
