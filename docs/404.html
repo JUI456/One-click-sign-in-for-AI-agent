@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<meta name="robots" content="noindex">
+<title>404 · 页面不存在 — AI 积分签到面板</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<style>
+  :root {
+    --bg: #0f1117; --card: #1a1d27; --card2: #21252f; --border: #2c313d;
+    --text: #e8eaf0; --muted: #8b92a3; --accent: #34c77b; --accent-ink: #0f1117;
+    --font-body: -apple-system, "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #ffffff; --card: #f6f7f9; --card2: #eceef2; --border: #e2e5eb;
+      --text: #171a21; --muted: #5d6470; --accent: #0f7a49; --accent-ink: #ffffff; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: grid; place-items: center; text-align: center;
+    font-family: var(--font-body); padding: 24px;
+  }
+  .chip { width: 72px; height: 72px; border-radius: 20px; background: #141824;
+    border: 1px solid rgba(255,255,255,.10); margin: 0 auto 26px;
+    display: grid; place-items: center; }
+  .chip img { width: 48px; height: 48px; display: block; }
+  .code { font-family: var(--font-mono); font-size: 15px; color: var(--muted); letter-spacing: .3em; }
+  h1 { font-size: clamp(28px, 6vw, 44px); letter-spacing: -0.02em; margin: 12px 0 14px; }
+  p { color: var(--muted); max-width: 34em; margin: 0 auto 30px; line-height: 1.8; }
+  p b { color: var(--text); font-weight: 600; }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px;
+    border-radius: 12px; padding: 12px 26px; font-size: 15px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div>
+  <div class="chip"><img src="./favicon.svg" alt=""></div>
+  <div class="code">404 · NOT FOUND</div>
+  <h1>这个页面不存在</h1>
+  <p>可能链接打错了，或者文档已搬家。<b>首页</b>和<b>文档中心</b>都在下面，<br>所有资源也可以直接去 GitHub / Gitee 仓库找。</p>
+  <div class="row">
+    <a class="btn primary" href="./">返回首页</a>
+    <a class="btn" href="./docs.html">文档中心</a>
+    <a class="btn" href="https://github.com/JUI456/One-click-sign-in-for-AI-agent" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+</body>
+</html>
