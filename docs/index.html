@@ -170,7 +170,7 @@
   .logo svg, .logo img { width: 24px; height: 24px; display: block; }
   header.site nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
   header.site nav a { padding: 6px 2px; }
-  header.site nav a:hover { color: var(--text); }
+  @media (hover: hover) { header.site nav a:hover { color: var(--text); } }
   header.site .ver {
     font-family: var(--font-mono); font-size: 12px; color: var(--muted);
     border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; white-space: nowrap;
@@ -182,7 +182,9 @@
     color: var(--text); cursor: pointer;
     font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .05em;
   }
-  .lang-btn:hover, .lang-btn[aria-expanded="true"] { border-color: var(--muted); }
+  .lang-btn[aria-expanded="true"] { border-color: var(--muted); }
+  @media (hover: hover) { .lang-btn:hover { border-color: var(--muted); } }
+  .lang-btn, .lang-opt, .gh-btn, .theme-btn { touch-action: manipulation; }
   .lang-btn svg { width: 15px; height: 15px; }
   .lang-btn .chev { width: 11px; height: 11px; color: var(--muted); transition: transform .18s var(--ease-out); }
   .lang-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
@@ -198,7 +200,8 @@
     padding: 9px 12px; border-radius: 9px; border: none; background: transparent;
     color: var(--text); font-size: 14px; font-family: var(--font-body); cursor: pointer; text-align: left;
   }
-  .lang-opt:hover, .lang-opt.on { background: var(--card2); }
+  .lang-opt.on { background: var(--card2); }
+  @media (hover: hover) { .lang-opt:hover { background: var(--card2); } }
   .lang-opt .fl { width: 20px; height: 14px; border-radius: 3px; overflow: hidden; flex: none; display: block; line-height: 0; }
   .lang-opt .fl svg { width: 100%; height: 100%; display: block; }
   .lang-opt .ck { margin-left: auto; width: 15px; height: 15px; color: var(--accent); opacity: 0; flex: none; }
@@ -208,7 +211,7 @@
     width: 38px; height: 38px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--card); color: var(--text);
   }
-  .gh-btn:hover { border-color: var(--muted); }
+  @media (hover: hover) { .gh-btn:hover { border-color: var(--muted); } }
   .gh-btn svg { width: 18px; height: 18px; }
   .theme-btn {
     display: inline-flex; align-items: center; justify-content: center;
@@ -216,7 +219,7 @@
     border: 1px solid var(--border); background: var(--card); color: var(--text);
     position: relative;
   }
-  .theme-btn:hover { border-color: var(--muted); }
+  @media (hover: hover) { .theme-btn:hover { border-color: var(--muted); } }
   .theme-btn svg { width: 17px; height: 17px; position: absolute;
     transition: opacity .25s ease, transform .3s var(--ease-out); }
   html[data-theme="dark"] .theme-btn .ic-sun { opacity: 1; transform: rotate(0deg); }
@@ -250,9 +253,9 @@
     transition: transform .12s var(--ease-out), border-color .15s ease, background .15s ease;
   }
   .btn:active { transform: translateY(1px); }
-  .btn:hover { border-color: var(--muted); }
+  @media (hover: hover) { .btn:hover { border-color: var(--muted); } }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .btn.primary:hover { filter: brightness(1.06); border-color: var(--accent); }
+  @media (hover: hover) { .btn.primary:hover { filter: brightness(1.06); border-color: var(--accent); } }
   .btn svg { width: 17px; height: 17px; }
   .hero .facts {
     margin-top: 46px; display: flex; flex-wrap: wrap; gap: 8px 26px;
@@ -343,7 +346,7 @@
   }
   .feat::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px;
     background: var(--hairline); pointer-events: none; }
-  .feat:hover { transform: translateY(-3px); border-color: var(--border-hover); }
+  @media (hover: hover) { .feat:hover { transform: translateY(-3px); border-color: var(--border-hover); } }
   .feat .num { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
   .feat .num .ic {
     display: inline-flex; align-items: center; justify-content: center;
@@ -402,7 +405,7 @@
     padding: 22px 28px; background: var(--card);
     transition: background .15s ease;
   }
-  .plat-row:hover { background: var(--card2); }
+  @media (hover: hover) { .plat-row:hover { background: var(--card2); } }
   .plat-row + .plat-row { border-top: 1px solid var(--border); }
   .plat-name { display: flex; align-items: center; gap: 11px; font-weight: 700; }
   .plat-name i { width: 11px; height: 11px; border-radius: 50%; display: block; flex: none; }
@@ -448,7 +451,7 @@
     font-weight: 600; font-size: 16.5px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
     transition: color .15s ease;
   }
-  .faq summary:hover { color: var(--text); }
+  @media (hover: hover) { .faq summary:hover { color: var(--text); } }
   .faq summary::-webkit-details-marker { display: none; }
   .faq summary::after {
     content: "+"; font-family: var(--font-mono); color: var(--muted); font-size: 19px;
@@ -465,14 +468,14 @@
   .cta-band .cta-row { margin-top: 30px; }
   .cta-band .btn { background: var(--accent-ink); color: var(--text); border-color: transparent; }
   .cta-band .btn.ghost { background: transparent; color: var(--accent-ink); border: 1.5px solid rgba(15,17,23,.45); }
-  .cta-band .btn:hover { transform: translateY(-2px); }
+  @media (hover: hover) { .cta-band .btn:hover { transform: translateY(-2px); } }
 
   /* ===== footer ===== */
   footer.site { padding: 44px 0 60px; color: var(--muted); font-size: 13.5px; }
   footer.site .wrap { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; }
   footer.site nav { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
   footer.site a { display: inline-block; padding: 7px 2px; }
-  footer.site a:hover { color: var(--text); }
+  @media (hover: hover) { footer.site a:hover { color: var(--text); } }
   .risk { margin-top: 14px; font-size: 14px; line-height: 1.65; color: var(--risk-c); max-width: 66em; }
 
   /* ===== 滚动渐显 ===== */
@@ -487,7 +490,7 @@
     .mock .ck { stroke-dashoffset: 0 !important; animation: none !important; }
     .mock.in .st, .mock.in .sum { opacity: 1 !important; animation: none !important; }
     .mock .bar .live::before { animation: none !important; }
-    .feat:hover, .cta-band .btn:hover, .btn:active { transform: none !important; }
+    @media (hover: hover) { .feat:hover, .cta-band .btn:hover, .btn:active { transform: none !important; } }
   }
 
   /* ===== responsive ===== */
@@ -507,7 +510,7 @@
   }
   @media (max-width: 768px) {
     .wrap { padding-left: 20px; padding-right: 20px; }
-    header.site { position: static; }
+    header.site { position: relative; z-index: 50; }  /* 保持文档流位置，同时建立层叠上下文：语言下拉必须浮在后续区块之上 */
     header.site nav { display: none; }
     section { padding: 68px 0; }
     section.tight { padding: 56px 0; }
